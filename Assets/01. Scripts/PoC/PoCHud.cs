@@ -14,6 +14,7 @@ namespace Dosirak.PoC
         [SerializeField] private PlayerInteractor interactor;
         [SerializeField] private Customer customer;
         [SerializeField] private Camera cam;
+        [SerializeField] private Font font;
         [SerializeField] private List<Collider> labelTargets = new List<Collider>();
         [SerializeField] private float labelMaxDistance = 8f;
         [SerializeField] private int fontSize = 20;
@@ -28,9 +29,9 @@ namespace Dosirak.PoC
         {
             if (style == null)
             {
-                style = new GUIStyle(GUI.skin.box) { fontSize = fontSize, alignment = TextAnchor.UpperLeft, wordWrap = true };
-                centered = new GUIStyle(GUI.skin.label) { fontSize = fontSize, alignment = TextAnchor.MiddleCenter };
-                labelStyle = new GUIStyle(GUI.skin.box) { fontSize = labelFontSize, alignment = TextAnchor.MiddleCenter };
+                style = new GUIStyle(GUI.skin.box) { font = font, fontSize = fontSize, alignment = TextAnchor.UpperLeft, wordWrap = true };
+                centered = new GUIStyle(GUI.skin.label) { font = font, fontSize = fontSize, alignment = TextAnchor.MiddleCenter };
+                labelStyle = new GUIStyle(GUI.skin.box) { font = font, fontSize = labelFontSize, alignment = TextAnchor.MiddleCenter };
             }
 
             // 1080p 기준으로 그리고 실제 해상도에 맞춰 확대한다.

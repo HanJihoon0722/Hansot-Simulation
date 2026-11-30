@@ -22,6 +22,7 @@ namespace Dosirak.EditorTools
         private const string SceneDir = "Assets/04. Scenes/PoC";
         private const string ScenePath = SceneDir + "/PoC_ChickenMayo.unity";
         private const string InputPath = "Assets/02. Data/Input/PlayerControls.inputactions";
+        private const string FontPath = "Assets/08. Fonts/BMJUA_ttf.ttf";
         private const float CounterTop = 0.9f;
 
         private static readonly Color FloorColor = new Color(0.43f, 0.41f, 0.38f);
@@ -151,6 +152,7 @@ namespace Dosirak.EditorTools
             Set(hud, "interactor", interactor);
             Set(hud, "customer", customer);
             Set(hud, "cam", cam);
+            Set(hud, "font", AssetDatabase.LoadAssetAtPath<Font>(FontPath));
             SetObjectList(hud, "labelTargets", labels);
         }
 
