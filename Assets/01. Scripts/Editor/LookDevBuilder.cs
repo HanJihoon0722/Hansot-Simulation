@@ -22,12 +22,13 @@ namespace Dosirak.EditorTools
         private const float TableTop = 0.9f;
 
         // 아트 가이드 4절 재질 표의 값. Smoothness = 1 - Roughness.
+        // 스테인리스와 유광 플라스틱은 모서리 하이라이트가 날카롭지 않도록 범위의 가장 거친 값을 쓴다.
         private static readonly (string name, string hex, float metallic, float roughness)[] Materials =
         {
-            ("M_Steel_Brushed", "#B8BCBF", 1f, 0.35f),
+            ("M_Steel_Brushed", "#B8BCBF", 1f, 0.40f),
             ("M_Steel_Tray", "#B8BCBF", 1f, 0.45f),
             ("M_Plastic_BlackMatte", "#1C1B1A", 0f, 0.60f),
-            ("M_Plastic_Glossy", "#1C1B1A", 0f, 0.30f),
+            ("M_Plastic_Glossy", "#1C1B1A", 0f, 0.35f),
             ("M_Plastic_LightGray", "#B8BCBF", 0f, 0.35f),
             ("M_Paint_Cream", "#EFE8D8", 0f, 0.88f),
             ("M_Tile_WarmGray", "#6E6862", 0f, 0.62f),
