@@ -295,6 +295,16 @@ namespace Dosirak.EditorTools
             go.transform.position = position;
             var item = go.GetComponent<Item>();
             Set(item, "data", data);
+
+            // Item은 플레이를 시작해야 데이터대로 모양을 바꾼다. 씬 창에서도 실제 크기와 색으로 보이게 미리 맞춘다.
+            var visual = go.transform.Find("Visual");
+            visual.localScale = data.Scale;
+            visual.GetComponent<MeshFilter>().sharedMesh = data.Mesh;
+            visual.GetComponent<MeshRenderer>().sharedMaterial = MaterialFor(data.Color);
+            var bounds = data.Mesh.bounds;
+            var box = go.GetComponent<BoxCollider>();
+            box.center = Vector3.Scale(bounds.center, data.Scale);
+            box.size = Vector3.Scale(bounds.size, data.Scale);
             return item;
         }
 
@@ -355,8 +365,8 @@ namespace Dosirak.EditorTools
             Set(data, "color", color);
             Set(data, "usesTemperature", usesTemperature);
             Set(data, "startsHot", startsHot);
-            Set(data, "holdSeconds", 20f);
-            Set(data, "coolPerSecond", 0.025f);
+            Set(data, "holdSeconds", 60f);
+            Set(data, "coolPerSecond", 0.05f);
             return data;
         }
 

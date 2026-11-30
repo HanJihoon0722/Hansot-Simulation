@@ -18,8 +18,8 @@ MonoBehaviour:
   color: {r: 1, g: 1, b: 1, a: 1}
   usesTemperature: 1
   startsHot: 0
-  holdSeconds: 20
-  coolPerSecond: 0.025
+  holdSeconds: 60
+  coolPerSecond: 0.05
   cookProfile: {fileID: 11400000, guid: 6238c6cda3788b04c9a07d6b0c2f9563, type: 2}
   slicedResult: {fileID: 11400000, guid: d05c1f6f938271545a20e94db5582366, type: 2}
   perBag: 10

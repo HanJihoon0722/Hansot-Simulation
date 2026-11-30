@@ -12,8 +12,8 @@ namespace Dosirak.Data
         [SerializeField] private Color color = Color.white;
         [SerializeField] private bool usesTemperature;
         [SerializeField] private bool startsHot;
-        [SerializeField] private float holdSeconds = 20f;
-        [SerializeField] private float coolPerSecond = 0.025f;
+        [SerializeField] private float holdSeconds = 60f;
+        [SerializeField] private float coolPerSecond = 0.05f;
         [SerializeField] private CookProfileData cookProfile;
         [SerializeField] private ItemData slicedResult;
         [SerializeField] private int perBag = 1;
