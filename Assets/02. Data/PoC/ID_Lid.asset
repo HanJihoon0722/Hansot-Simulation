@@ -19,6 +19,7 @@ MonoBehaviour:
   usesTemperature: 0
   startsHot: 0
   holdSeconds: 20
-  coolPerSecond: 0.02
+  coolPerSecond: 0.025
   cookProfile: {fileID: 0}
   slicedResult: {fileID: 0}
+  perBag: 1

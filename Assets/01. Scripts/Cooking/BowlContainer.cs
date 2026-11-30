@@ -19,7 +19,9 @@ namespace Dosirak.Cooking
         public bool IsComplete => contents.Count >= menu.Steps.Count;
         public ItemData NextStep => IsComplete ? null : menu.Steps[contents.Count];
 
-        public bool CanReceive(Item item) => !IsComplete && item.Data == NextStep;
+        public bool AcceptsKind(ItemData kind) => !IsComplete && kind == NextStep;
+
+        public bool CanReceive(Item item) => item.IsPiece && AcceptsKind(item.Data);
 
         public void Receive(Item item)
         {

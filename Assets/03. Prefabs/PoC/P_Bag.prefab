@@ -82,6 +82,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f112310fe5903cc43ba8479ec2a8f56f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Cooking.BagContainer
+  extras:
+  - {fileID: 11400000, guid: 01f3671353b99a745a18162a966052a7, type: 2}
+  - {fileID: 11400000, guid: 29edd40f4ed17a34fb27f1c8f8f3781c, type: 2}
+  - {fileID: 11400000, guid: 9e1120e513435e74a8fedf5ea326d9d7, type: 2}
 --- !u!1 &5934941784790978123
 GameObject:
   m_ObjectHideFlags: 0

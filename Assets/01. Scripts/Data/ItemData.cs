@@ -13,9 +13,10 @@ namespace Dosirak.Data
         [SerializeField] private bool usesTemperature;
         [SerializeField] private bool startsHot;
         [SerializeField] private float holdSeconds = 20f;
-        [SerializeField] private float coolPerSecond = 0.02f;
+        [SerializeField] private float coolPerSecond = 0.025f;
         [SerializeField] private CookProfileData cookProfile;
         [SerializeField] private ItemData slicedResult;
+        [SerializeField] private int perBag = 1;
 
         public string DisplayName => displayName;
         public Mesh Mesh => mesh;
@@ -27,5 +28,7 @@ namespace Dosirak.Data
         public float CoolPerSecond => coolPerSecond;
         public CookProfileData CookProfile => cookProfile;
         public ItemData SlicedResult => slicedResult;
+        // 1봉지에 든 개수. 튀김 바구니와 워머 트레이의 최대량도 이 값이다.
+        public int PerBag => Mathf.Max(1, perBag);
     }
 }

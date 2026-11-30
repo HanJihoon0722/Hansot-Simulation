@@ -45,12 +45,13 @@ namespace Dosirak.PoC
 
             var target = Describe(interactor.Target);
             if (target.Length > 0 || interactor.Prompt.Length > 0)
-                GUI.Box(new Rect(w / 2f - 300, h - 120, 600, 90), $"{target}\n{interactor.Prompt}", style);
+                GUI.Box(new Rect(w / 2f - 360, h - 150, 720, 120), $"{target}\n{interactor.Prompt}", style);
 
             GUI.Box(new Rect(20, 20, 380, 200), OrderText(), style);
 
-            if (interactor.Held != null)
-                GUI.Box(new Rect(w - 400, 20, 380, 90), $"손에 든 것\n{Describe(interactor.Held.gameObject)}", style);
+            var held = HeldText();
+            if (held.Length > 0)
+                GUI.Box(new Rect(w - 420, 20, 400, 120), $"손에 든 것\n{held}", style);
         }
 
         // 기구와 상자 위에 한글 이름표를 띄운다.
@@ -81,19 +82,39 @@ namespace Dosirak.PoC
             return text;
         }
 
+        private string HeldText()
+        {
+            if (interactor.HeldWhole != null) return Describe(interactor.HeldWhole.gameObject);
+            var pieces = interactor.HeldPieces;
+            if (pieces.Count == 0) return "";
+            return $"낱개 {pieces.Count}개\n{DescribeItem(pieces[pieces.Count - 1])}";
+        }
+
         private static string Describe(GameObject go)
         {
             if (go == null) return "";
+            if (go.TryGetComponent<PieceContainer>(out var container)) return DescribeContainer(go.name, container);
             if (go.TryGetComponent<BowlContainer>(out var bowl))
                 return bowl.IsComplete ? $"{bowl.Menu.DisplayName} 완성" : $"보울. 다음 재료는 {bowl.NextStep.DisplayName}";
             if (go.TryGetComponent<BagContainer>(out var bag))
                 return bag.Contents.Count == 0 ? "봉투. 비어 있음" : $"봉투. {string.Join(", ", bag.Contents.Select(i => i.Data.DisplayName))}";
             if (go.TryGetComponent<Item>(out var item)) return DescribeItem(item);
-            if (go.TryGetComponent<Fryer>(out var fryer))
-                return $"튀김기. {fryer.Count}개, {(fryer.IsLowered ? "튀기는 중" : "바구니 올림")}";
+            var fryerSlot = go.GetComponentInParent<FryerSlot>();
+            if (fryerSlot != null)
+                return fryerSlot.Contents == null ? "튀김기 칸. 바구니 없음"
+                    : $"튀김기 칸. {(fryerSlot.IsLowered ? "튀기는 중" : "바구니 올림")}\n{DescribeContainer("바구니", fryerSlot.Contents)}";
+            if (go.TryGetComponent<WarmerSlot>(out _)) return "워머 칸. 트레이 없음";
             if (go.TryGetComponent<Slicer>(out var slicer)) return $"치킨 슬라이서. {slicer.Status}";
             if (go.TryGetComponent<Customer>(out _)) return "손님";
             return go.name;
+        }
+
+        private static string DescribeContainer(string name, PieceContainer container)
+        {
+            var text = container.Kind == null ? $"{name}. 비어 있음" : $"{name}. {container.Kind.DisplayName} {container.Count}/{container.Capacity}";
+            if (container.Last != null) text += $"\n{DescribeItem(container.Last)}";
+            if (container.Last != null && container.Last.KeepWarm) text += ". 보온 중";
+            return text;
         }
 
         private static string DescribeItem(Item item)

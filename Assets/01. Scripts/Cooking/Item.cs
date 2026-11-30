@@ -6,7 +6,7 @@ using UnityEngine;
 namespace Dosirak.Cooking
 {
     [RequireComponent(typeof(BoxCollider))]
-    public class Item : MonoBehaviour, IGrabbable
+    public class Item : MonoBehaviour
     {
         [SerializeField] private ItemData data;
         [SerializeField] private Transform visual;
@@ -22,6 +22,12 @@ namespace Dosirak.Cooking
         public float Temperature { get; private set; }
         public bool IsCookable => profile != null;
         public Doneness Doneness => profile != null ? profile.Evaluate(CookSeconds) : Doneness.Good;
+        // 보온 기구 안에 있는 동안 켜진다. 켜져 있으면 온도가 떨어지지 않는다.
+        public bool KeepWarm { get; set; }
+        // 원래 자리 (튀김기 칸의 바구니). 내용물을 전부 옮기면 이곳으로 돌아간다.
+        public IItemReceiver Home { get; set; }
+        // 다른 물건을 담는 용기(봉지, 바구니, 보울 등)가 아니면 낱개다.
+        public bool IsPiece => GetComponent<IItemReceiver>() == null;
 
         private void Awake()
         {
@@ -55,8 +61,6 @@ namespace Dosirak.Cooking
             RefreshColor();
         }
 
-        public Item Grab() => this;
-
         public void Hold(Transform holdPoint)
         {
             transform.SetParent(holdPoint, false);
@@ -73,22 +77,34 @@ namespace Dosirak.Cooking
             box.enabled = true;
         }
 
-        public void PutInto(Transform parent, Vector3 localPosition)
+        // hittable이면 넣은 뒤에도 시선에 맞아 다시 집을 수 있다 (튀김기 칸의 바구니, 워머 칸의 트레이).
+        public void PutInto(Transform parent, Vector3 localPosition, bool hittable = false)
         {
             transform.SetParent(parent, false);
             transform.localPosition = localPosition;
             transform.localRotation = Quaternion.identity;
-            box.enabled = false;
+            box.enabled = hittable;
         }
 
-        public void HideAll()
+        public void SetHittable(bool hittable) => box.enabled = hittable;
+
+        public void HideAll() => SetVisible(false);
+
+        public void ShowAll() => SetVisible(true);
+
+        private void SetVisible(bool visible)
         {
-            foreach (var r in GetComponentsInChildren<Renderer>()) r.enabled = false;
+            foreach (var r in GetComponentsInChildren<Renderer>()) r.enabled = visible;
         }
 
         private void Update()
         {
             if (data == null || !data.UsesTemperature || Temperature <= 0f) return;
+            if (KeepWarm)
+            {
+                hotTimer = 0f;
+                return;
+            }
             hotTimer += Time.deltaTime;
             if (hotTimer > data.HoldSeconds)
                 Temperature = Mathf.Max(0f, Temperature - data.CoolPerSecond * Time.deltaTime);

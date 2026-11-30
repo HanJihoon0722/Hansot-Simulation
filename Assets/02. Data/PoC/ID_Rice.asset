@@ -12,13 +12,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7fe1739b272232248891878cabe067f3, type: 3}
   m_Name: ID_Rice
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Data.ItemData
-  displayName: "\uBC25"
+  displayName: "\uBC25 1\uC8FC\uAC71"
   mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
   scale: {x: 0.14, y: 0.03, z: 0.14}
   color: {r: 0.95, g: 0.93, b: 0.89, a: 1}
   usesTemperature: 1
   startsHot: 1
   holdSeconds: 20
-  coolPerSecond: 0.02
+  coolPerSecond: 0.025
   cookProfile: {fileID: 0}
   slicedResult: {fileID: 0}
+  perBag: 1

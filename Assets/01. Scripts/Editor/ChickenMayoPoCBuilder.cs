@@ -44,10 +44,11 @@ namespace Dosirak.EditorTools
             // 데이터
             var fry = LoadOrCreate<CookProfileData>("CP_Fry");
             var sliced = ItemAsset("ID_ChickenSliced", "치킨 슬라이스", cube, new Vector3(0.12f, 0.02f, 0.12f), Color.white, true, false);
-            var chicken = ItemAsset("ID_Chicken", "치킨", capsule, new Vector3(0.07f, 0.05f, 0.07f), Color.white, true, false);
+            var chicken = ItemAsset("ID_Chicken", "치킨 가라아게", capsule, new Vector3(0.06f, 0.04f, 0.06f), Color.white, true, false);
             Set(chicken, "cookProfile", fry);
             Set(chicken, "slicedResult", sliced);
-            var rice = ItemAsset("ID_Rice", "밥", cube, new Vector3(0.14f, 0.03f, 0.14f), new Color(0.95f, 0.93f, 0.89f), true, true);
+            Set(chicken, "perBag", 10);
+            var rice = ItemAsset("ID_Rice", "밥 1주걱", cube, new Vector3(0.14f, 0.03f, 0.14f), new Color(0.95f, 0.93f, 0.89f), true, true);
             var egg = ItemAsset("ID_Egg", "계란지단", cube, new Vector3(0.13f, 0.01f, 0.13f), new Color(0.95f, 0.70f, 0.20f), false, false);
             var lid = ItemAsset("ID_Lid", "뚜껑", cylinder, new Vector3(0.17f, 0.005f, 0.17f), new Color(0.90f, 0.90f, 0.88f), false, false);
             var sauce = ItemAsset("ID_Sauce", "소스", cylinder, new Vector3(0.04f, 0.02f, 0.04f), new Color(0.45f, 0.25f, 0.10f), false, false);
@@ -56,6 +57,10 @@ namespace Dosirak.EditorTools
             var wipe = ItemAsset("ID_Wipe", "물티슈", cube, new Vector3(0.07f, 0.01f, 0.10f), new Color(0.94f, 0.94f, 0.92f), false, false);
             var bowlData = ItemAsset("ID_Bowl", "보울", cylinder, new Vector3(0.18f, 0.03f, 0.18f), new Color(0.11f, 0.11f, 0.10f), false, false);
             var bagData = ItemAsset("ID_Bag", "봉투", cube, new Vector3(0.25f, 0.30f, 0.15f), new Color(0.94f, 0.92f, 0.86f), false, false);
+            var rawBagData = ItemAsset("ID_RawBag", "생닭 봉지", cube, new Vector3(0.30f, 0.08f, 0.22f), new Color(0.93f, 0.80f, 0.75f), false, false);
+            var basketData = ItemAsset("ID_Basket", "튀김 바구니", cube, new Vector3(0.30f, 0.06f, 0.36f), new Color(0.25f, 0.25f, 0.25f), false, false);
+            var trayData = ItemAsset("ID_Tray", "워머 트레이", cube, new Vector3(0.24f, 0.03f, 0.36f), SteelColor, false, false);
+            var spatulaData = ItemAsset("ID_Spatula", "주걱", cube, new Vector3(0.07f, 0.015f, 0.22f), new Color(0.97f, 0.97f, 0.95f), false, false);
 
             var menu = LoadOrCreate<MenuData>("MD_ChickenMayo");
             Set(menu, "displayName", "치킨마요");
@@ -66,7 +71,32 @@ namespace Dosirak.EditorTools
             var baseMaterial = MaterialFor(Color.white);
             var itemPrefab = ItemPrefab("P_Item", baseMaterial, null);
             var bowlPrefab = ItemPrefab("P_Bowl", baseMaterial, root => Set(root.AddComponent<BowlContainer>(), "menu", menu));
-            var bagPrefab = ItemPrefab("P_Bag", baseMaterial, root => root.AddComponent<BagContainer>());
+            var bagPrefab = ItemPrefab("P_Bag", baseMaterial, root => SetObjectList(root.AddComponent<BagContainer>(), "extras", spoon, chopsticks, wipe));
+            var rawBagPrefab = ItemPrefab("P_RawBag", baseMaterial, root =>
+            {
+                var c = root.AddComponent<PieceContainer>();
+                Set(c, "fixedKind", chicken);
+                Set(c, "acceptsPieces", false);
+                Set(c, "hidePieces", true);
+            });
+            var basketPrefab = ItemPrefab("P_Basket", baseMaterial, root => Set(root.AddComponent<PieceContainer>(), "cookableOnly", true));
+            var trayPrefab = ItemPrefab("P_Tray", baseMaterial, root =>
+            {
+                var c = root.AddComponent<PieceContainer>();
+                Set(c, "cookableOnly", true);
+                Set(c, "goodOnly", true);
+                Set(c, "columns", 3);
+                Set(c, "baseHeight", 0.03f);
+            });
+            var spatulaPrefab = ItemPrefab("P_Spatula", baseMaterial, root =>
+            {
+                var c = root.AddComponent<PieceContainer>();
+                Set(c, "fixedKind", rice);
+                Set(c, "capacity", 1);
+                Set(c, "takeByHand", false);
+                Set(c, "columns", 1);
+                Set(c, "baseHeight", 0.02f);
+            });
 
             // 씬
             var lightGo = new GameObject("Directional Light");
@@ -87,25 +117,28 @@ namespace Dosirak.EditorTools
             Box("작업대", new Vector3(0f, CounterTop / 2f, 0.2f), new Vector3(1.6f, CounterTop, 0.7f), SteelColor);
             Box("포장대", new Vector3(2.9f, CounterTop / 2f, -0.6f), new Vector3(0.7f, CounterTop, 2.2f), WoodColor);
 
-            DispenserBox("생닭 상자", -2.6f, 1.8f, new Vector3(0.4f, 0.15f, 0.35f), new Color(0.85f, 0.75f, 0.65f), itemPrefab, chicken);
-            FryerBox(-1.8f, 1.8f);
-            SlicerBox(-1.0f, 1.8f);
-            DispenserBox("밥솥", -0.2f, 1.8f, new Vector3(0.4f, 0.35f, 0.4f), new Color(0.92f, 0.90f, 0.86f), itemPrefab, rice);
-            DispenserBox("지단 통", 0.5f, 1.8f, new Vector3(0.3f, 0.1f, 0.25f), new Color(0.95f, 0.70f, 0.20f), itemPrefab, egg);
-            DispenserBox("보울 더미", 1.2f, 1.8f, new Vector3(0.22f, 0.2f, 0.22f), new Color(0.11f, 0.11f, 0.10f), bowlPrefab, bowlData);
-            DispenserBox("뚜껑 더미", 1.8f, 1.8f, new Vector3(0.22f, 0.1f, 0.22f), new Color(0.90f, 0.90f, 0.88f), itemPrefab, lid);
-            DispenserBox("소스 통", 2.5f, 1.8f, new Vector3(0.15f, 0.2f, 0.15f), new Color(0.45f, 0.25f, 0.10f), itemPrefab, sauce);
-            DispenserBox("숟가락 통", 2.9f, 0.2f, new Vector3(0.2f, 0.15f, 0.2f), SteelColor, itemPrefab, spoon);
-            DispenserBox("젓가락 통", 2.9f, -0.2f, new Vector3(0.2f, 0.15f, 0.2f), WoodColor, itemPrefab, chopsticks);
-            DispenserBox("물티슈 상자", 2.9f, -0.6f, new Vector3(0.25f, 0.1f, 0.2f), new Color(0.94f, 0.94f, 0.92f), itemPrefab, wipe);
-            DispenserBox("봉투 더미", 2.9f, -1.2f, new Vector3(0.3f, 0.08f, 0.25f), new Color(0.94f, 0.92f, 0.86f), bagPrefab, bagData);
+            CardboardBoxObject("가라아게 박스", -2.7f, 1.8f, rawBagPrefab, rawBagData, chicken, itemPrefab);
+            FryerBox(-2.0f, 1.8f, basketPrefab, basketData);
+            WarmerBox(-1.1f, 1.8f, trayPrefab, trayData);
+            SlicerBox(-0.35f, 1.8f);
+            PieceDispenserBox("밥솥", 0.25f, 1.8f, new Vector3(0.4f, 0.35f, 0.4f), new Color(0.92f, 0.90f, 0.86f), itemPrefab, rice, spatulaData);
+            var spatulaHolder = Box("주걱 홈", new Vector3(0.65f, CounterTop + 0.06f, 1.8f), new Vector3(0.15f, 0.12f, 0.25f), new Color(0.55f, 0.75f, 0.90f));
+            SceneItem(spatulaPrefab, spatulaData, spatulaHolder.transform.position + Vector3.up * 0.07f);
+            PieceDispenserBox("지단 통", 1.1f, 1.8f, new Vector3(0.3f, 0.1f, 0.25f), new Color(0.95f, 0.70f, 0.20f), itemPrefab, egg, null);
+            PieceDispenserBox("보울 더미", 1.6f, 1.8f, new Vector3(0.22f, 0.2f, 0.22f), new Color(0.11f, 0.11f, 0.10f), bowlPrefab, bowlData, null);
+            PieceDispenserBox("뚜껑 더미", 2.1f, 1.8f, new Vector3(0.22f, 0.1f, 0.22f), new Color(0.90f, 0.90f, 0.88f), itemPrefab, lid, null);
+            PieceDispenserBox("소스 통", 2.6f, 1.8f, new Vector3(0.15f, 0.2f, 0.15f), new Color(0.45f, 0.25f, 0.10f), itemPrefab, sauce, null);
+            PieceDispenserBox("숟가락 통", 2.9f, 0.2f, new Vector3(0.2f, 0.15f, 0.2f), SteelColor, itemPrefab, spoon, null);
+            PieceDispenserBox("젓가락 통", 2.9f, -0.2f, new Vector3(0.2f, 0.15f, 0.2f), WoodColor, itemPrefab, chopsticks, null);
+            PieceDispenserBox("물티슈 상자", 2.9f, -0.6f, new Vector3(0.25f, 0.1f, 0.2f), new Color(0.94f, 0.94f, 0.92f), itemPrefab, wipe, null);
+            PieceDispenserBox("봉투 더미", 2.9f, -1.2f, new Vector3(0.3f, 0.08f, 0.25f), new Color(0.94f, 0.92f, 0.86f), bagPrefab, bagData, null);
 
             var customerGo = Box("손님", new Vector3(0f, 0.85f, -3.0f), new Vector3(0.5f, 1.7f, 0.35f), new Color(0.55f, 0.45f, 0.40f));
             var customer = customerGo.AddComponent<Customer>();
             Set(customer, "order", menu);
 
-            var labelNames = new[] { "주문대", "작업대", "포장대", "생닭 상자", "튀김기", "치킨 슬라이서", "밥솥", "지단 통", "보울 더미", "뚜껑 더미", "소스 통", "숟가락 통", "젓가락 통", "물티슈 상자", "봉투 더미", "손님" };
-            var labels = labelNames.Select(n => (Object)GameObject.Find(n).GetComponent<Collider>()).ToArray();
+            var labelNames = new[] { "주문대", "작업대", "포장대", "가라아게 박스", "튀김기", "워머", "치킨 슬라이서", "밥솥", "주걱 홈", "지단 통", "보울 더미", "뚜껑 더미", "소스 통", "숟가락 통", "젓가락 통", "물티슈 상자", "봉투 더미", "손님" };
+            var labels = labelNames.Select(n => (Object)GameObject.Find(n).GetComponentInChildren<Collider>()).ToArray();
             BuildPlayer(customer, labels);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -156,23 +189,113 @@ namespace Dosirak.EditorTools
             SetObjectList(hud, "labelTargets", labels);
         }
 
-        private static void DispenserBox(string name, float x, float z, Vector3 size, Color color, Item prefab, ItemData data)
+        // 바닥과 벽 4장, 위쪽 날개 2장으로 된 속이 빈 종이 박스. 안에 봉지 4개(2개씩 2층)를 채운다.
+        private static void CardboardBoxObject(string name, float x, float z, Item bagPrefab, ItemData bagData, ItemData fillKind, Item piecePrefab)
         {
-            var go = Box(name, new Vector3(x, CounterTop + size.y / 2f, z), size, color);
-            var dispenser = go.AddComponent<Dispenser>();
-            Set(dispenser, "itemPrefab", prefab);
-            Set(dispenser, "itemData", data);
+            var inner = new Vector3(0.32f, 0.2f, 0.47f);
+            const float t = 0.01f;
+            var color = new Color(0.72f, 0.55f, 0.36f);
+            var root = new GameObject(name);
+            root.transform.position = new Vector3(x, CounterTop, z);
+
+            // 이름표가 첫 충돌체의 윗면을 쓰므로 뒷벽을 먼저 만든다.
+            Panel("뒷벽", root.transform, new Vector3(0f, inner.y / 2f, inner.z / 2f + t / 2f), new Vector3(inner.x + 2 * t, inner.y, t), color);
+            Panel("앞벽", root.transform, new Vector3(0f, inner.y / 2f, -inner.z / 2f - t / 2f), new Vector3(inner.x + 2 * t, inner.y, t), color);
+            Panel("왼벽", root.transform, new Vector3(-inner.x / 2f - t / 2f, inner.y / 2f, 0f), new Vector3(t, inner.y, inner.z), color);
+            Panel("오른벽", root.transform, new Vector3(inner.x / 2f + t / 2f, inner.y / 2f, 0f), new Vector3(t, inner.y, inner.z), color);
+            Panel("바닥", root.transform, new Vector3(0f, t / 2f, 0f), new Vector3(inner.x, t, inner.z), color);
+
+            var flapSize = new Vector3(inner.x / 2f + t, t, inner.z + 2 * t);
+            var left = Hinge("왼날개", root.transform, new Vector3(-inner.x / 2f - t, inner.y, 0f), new Vector3(flapSize.x / 2f, t / 2f, 0f), flapSize, color);
+            var right = Hinge("오른날개", root.transform, new Vector3(inner.x / 2f + t, inner.y, 0f), new Vector3(-flapSize.x / 2f, t / 2f, 0f), flapSize, color);
+
+            var box = root.AddComponent<CardboardBox>();
+            Set(box, "leftFlap", left);
+            Set(box, "rightFlap", right);
+            Set(box, "bagPrefab", bagPrefab);
+            Set(box, "bagKind", bagData);
+            Set(box, "fillKind", fillKind);
+            Set(box, "piecePrefab", piecePrefab);
+            Set(box, "floorHeight", t + 0.04f);
         }
 
-        private static void FryerBox(float x, float z)
+        private static void Panel(string name, Transform parent, Vector3 localPosition, Vector3 size, Color color)
         {
-            var size = new Vector3(0.55f, 0.35f, 0.5f);
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPosition;
+            go.AddComponent<BoxCollider>().size = size;
+            Visual(go.transform, size, color);
+        }
+
+        // 경첩 위치에 피벗을 두고, 날개 판은 피벗에서 offset만큼 떨어뜨린다. 피벗을 돌리면 날개가 열린다.
+        private static Transform Hinge(string name, Transform parent, Vector3 hingePosition, Vector3 offset, Vector3 size, Color color)
+        {
+            var pivot = new GameObject(name).transform;
+            pivot.SetParent(parent, false);
+            pivot.localPosition = hingePosition;
+            Panel("판", pivot, offset, size, color);
+            return pivot;
+        }
+
+        private static void PieceDispenserBox(string name, float x, float z, Vector3 size, Color color, Item prefab, ItemData data, ItemData requiredTool)
+        {
+            var go = Box(name, new Vector3(x, CounterTop + size.y / 2f, z), size, color);
+            var dispenser = go.AddComponent<PieceDispenser>();
+            Set(dispenser, "itemPrefab", prefab);
+            Set(dispenser, "itemData", data);
+            if (requiredTool != null) Set(dispenser, "requiredTool", requiredTool);
+        }
+
+        private static void FryerBox(float x, float z, Item basketPrefab, ItemData basketData)
+        {
+            var size = new Vector3(0.8f, 0.35f, 0.5f);
             var go = Box("튀김기", new Vector3(x, CounterTop + size.y / 2f, z), size, SteelColor);
-            var basket = new GameObject("바구니");
-            basket.transform.SetParent(go.transform, false);
-            basket.transform.localPosition = new Vector3(0f, size.y / 2f + 0.03f, 0f);
-            Visual(basket.transform, new Vector3(0.4f, 0.03f, 0.35f), new Color(0.25f, 0.25f, 0.25f));
-            Set(go.AddComponent<Fryer>(), "basket", basket.transform);
+            for (var i = 0; i < 2; i++)
+            {
+                var slot = SlotObject($"튀김기 칸 {i + 1}", go.transform, new Vector3((i - 0.5f) * 0.4f, size.y / 2f, 0f), new Vector3(0.34f, 0.04f, 0.42f), out var socket);
+                var fryerSlot = slot.AddComponent<FryerSlot>();
+                Set(fryerSlot, "basketKind", basketData);
+                Set(fryerSlot, "socket", socket);
+                Set(fryerSlot, "startingBasket", SceneItem(basketPrefab, basketData, socket.position));
+            }
+        }
+
+        private static void WarmerBox(float x, float z, Item trayPrefab, ItemData trayData)
+        {
+            var size = new Vector3(0.95f, 0.25f, 0.5f);
+            var go = Box("워머", new Vector3(x, CounterTop + size.y / 2f, z), size, new Color(0.80f, 0.55f, 0.35f));
+            for (var i = 0; i < 3; i++)
+            {
+                var slot = SlotObject($"워머 칸 {i + 1}", go.transform, new Vector3((i - 1f) * 0.3f, size.y / 2f, 0f), new Vector3(0.28f, 0.04f, 0.42f), out var socket);
+                var warmerSlot = slot.AddComponent<WarmerSlot>();
+                Set(warmerSlot, "trayKind", trayData);
+                Set(warmerSlot, "socket", socket);
+                Set(warmerSlot, "startingTray", SceneItem(trayPrefab, trayData, socket.position));
+            }
+        }
+
+        // 기구 윗면에 얇은 충돌체를 가진 칸과, 바구니나 트레이가 놓일 자리(socket)를 만든다.
+        private static GameObject SlotObject(string name, Transform parent, Vector3 localTop, Vector3 size, out Transform socket)
+        {
+            var slot = new GameObject(name);
+            slot.transform.SetParent(parent, false);
+            slot.transform.localPosition = localTop + Vector3.up * (size.y / 2f);
+            slot.AddComponent<BoxCollider>().size = size;
+            Visual(slot.transform, size, new Color(0.30f, 0.28f, 0.25f));
+            socket = new GameObject("Socket").transform;
+            socket.SetParent(slot.transform, false);
+            socket.localPosition = Vector3.up * (size.y / 2f + 0.03f);
+            return slot;
+        }
+
+        private static Item SceneItem(Item prefab, ItemData data, Vector3 position)
+        {
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab.gameObject);
+            go.transform.position = position;
+            var item = go.GetComponent<Item>();
+            Set(item, "data", data);
+            return item;
         }
 
         private static void SlicerBox(float x, float z)
@@ -232,6 +355,8 @@ namespace Dosirak.EditorTools
             Set(data, "color", color);
             Set(data, "usesTemperature", usesTemperature);
             Set(data, "startsHot", startsHot);
+            Set(data, "holdSeconds", 20f);
+            Set(data, "coolPerSecond", 0.025f);
             return data;
         }
 
