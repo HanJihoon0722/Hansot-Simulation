@@ -2380,6 +2380,7 @@ GameObject:
   m_Component:
   - component: {fileID: 561699603}
   - component: {fileID: 561699602}
+  - component: {fileID: 561699604}
   m_Layer: 0
   m_Name: "\uB4A4 \uC870\uB9AC\uB300"
   m_TagString: Untagged
@@ -2424,6 +2425,19 @@ Transform:
   - {fileID: 190005752}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &561699604
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 561699601}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a7c0dd90d0aff547ac0e1ee20bdb42e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Placement.PlaceSurface
+  overlapMargin: 0.002
 --- !u!1 &597736148
 GameObject:
   m_ObjectHideFlags: 0
@@ -4085,6 +4099,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1245890115}
   - component: {fileID: 1245890114}
+  - component: {fileID: 1245890116}
   m_Layer: 0
   m_Name: "\uC791\uC5C5\uB300"
   m_TagString: Untagged
@@ -4129,6 +4144,19 @@ Transform:
   - {fileID: 677020122}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1245890116
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1245890113}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a7c0dd90d0aff547ac0e1ee20bdb42e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Placement.PlaceSurface
+  overlapMargin: 0.002
 --- !u!1 &1297069019
 GameObject:
   m_ObjectHideFlags: 0
@@ -4299,6 +4327,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1339608615}
   - component: {fileID: 1339608614}
+  - component: {fileID: 1339608616}
   m_Layer: 0
   m_Name: "\uD3EC\uC7A5\uB300"
   m_TagString: Untagged
@@ -4343,6 +4372,19 @@ Transform:
   - {fileID: 1676229973}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1339608616
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1339608613}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a7c0dd90d0aff547ac0e1ee20bdb42e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Placement.PlaceSurface
+  overlapMargin: 0.002
 --- !u!1 &1412874419
 GameObject:
   m_ObjectHideFlags: 0
@@ -4623,6 +4665,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1476394516}
   - component: {fileID: 1476394515}
+  - component: {fileID: 1476394517}
   m_Layer: 0
   m_Name: "\uC8FC\uBB38\uB300"
   m_TagString: Untagged
@@ -4667,6 +4710,19 @@ Transform:
   - {fileID: 735574398}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1476394517
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1476394514}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a7c0dd90d0aff547ac0e1ee20bdb42e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Placement.PlaceSurface
+  overlapMargin: 0.002
 --- !u!1 &1508777373
 GameObject:
   m_ObjectHideFlags: 0
@@ -5533,6 +5589,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1758173966}
   - component: {fileID: 1758173965}
+  - component: {fileID: 1758173967}
   m_Layer: 0
   m_Name: "\uC8FC\uAC71 \uD648"
   m_TagString: Untagged
@@ -5577,6 +5634,19 @@ Transform:
   - {fileID: 1909071022}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1758173967
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1758173964}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a7c0dd90d0aff547ac0e1ee20bdb42e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Placement.PlaceSurface
+  overlapMargin: 0.002
 --- !u!1 &1788776889
 GameObject:
   m_ObjectHideFlags: 0
@@ -5750,6 +5820,7 @@ GameObject:
   - component: {fileID: 1809731586}
   - component: {fileID: 1809731585}
   - component: {fileID: 1809731584}
+  - component: {fileID: 1809731589}
   m_Layer: 2
   m_Name: Player
   m_TagString: Untagged
@@ -5813,7 +5884,7 @@ MonoBehaviour:
   holdPoint: {fileID: 1154377594}
   controller: {fileID: 1809731586}
   reach: 2.5
-  placeableNormalY: 0.7
+  preview: {fileID: 1809731589}
   maxPieces: 3
   pieceSpacing: 0.08
 --- !u!114 &1809731586
@@ -5874,6 +5945,19 @@ Transform:
   - {fileID: 1835710108}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1809731589
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1809731583}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0660a5b7d9c39f2429ac4dd71b5ac9a4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Player.PlacementPreview
+  alpha: 0.35
 --- !u!1 &1829006457
 GameObject:
   m_ObjectHideFlags: 0

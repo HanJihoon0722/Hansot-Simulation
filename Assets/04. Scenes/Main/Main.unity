@@ -221,6 +221,7 @@ GameObject:
   - component: {fileID: 187467345}
   - component: {fileID: 187467344}
   - component: {fileID: 187467343}
+  - component: {fileID: 187467346}
   m_Layer: 0
   m_Name: "\uD3EC\uC7A5\uB300"
   m_TagString: Untagged
@@ -321,6 +322,19 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 187467341}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &187467346
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 187467341}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a7c0dd90d0aff547ac0e1ee20bdb42e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Placement.PlaceSurface
+  overlapMargin: 0.002
 --- !u!1 &191215528
 GameObject:
   m_ObjectHideFlags: 0
@@ -814,6 +828,7 @@ GameObject:
   - component: {fileID: 409019406}
   - component: {fileID: 409019405}
   - component: {fileID: 409019404}
+  - component: {fileID: 409019407}
   m_Layer: 0
   m_Name: "\uAC00\uC6B4\uB370 \uC791\uC5C5\uB300"
   m_TagString: Untagged
@@ -914,6 +929,19 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 409019402}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &409019407
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 409019402}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a7c0dd90d0aff547ac0e1ee20bdb42e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Placement.PlaceSurface
+  overlapMargin: 0.002
 --- !u!1 &429026066
 GameObject:
   m_ObjectHideFlags: 0
@@ -3076,6 +3104,7 @@ GameObject:
   - component: {fileID: 1066987582}
   - component: {fileID: 1066987581}
   - component: {fileID: 1066987580}
+  - component: {fileID: 1066987584}
   m_Layer: 2
   m_Name: Player
   m_TagString: Untagged
@@ -3100,7 +3129,7 @@ MonoBehaviour:
   holdPoint: {fileID: 849042118}
   controller: {fileID: 1066987581}
   reach: 2.5
-  placeableNormalY: 0.7
+  preview: {fileID: 1066987584}
   maxPieces: 3
   pieceSpacing: 0.08
 --- !u!114 &1066987581
@@ -3161,6 +3190,19 @@ Transform:
   - {fileID: 1030896614}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1066987584
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1066987579}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0660a5b7d9c39f2429ac4dd71b5ac9a4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Player.PlacementPreview
+  alpha: 0.35
 --- !u!1 &1096580818
 GameObject:
   m_ObjectHideFlags: 0
@@ -3894,6 +3936,7 @@ GameObject:
   - component: {fileID: 1373992676}
   - component: {fileID: 1373992675}
   - component: {fileID: 1373992674}
+  - component: {fileID: 1373992677}
   m_Layer: 0
   m_Name: "\uC791\uC5C5\uB300 1"
   m_TagString: Untagged
@@ -3994,6 +4037,19 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1373992672}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1373992677
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1373992672}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a7c0dd90d0aff547ac0e1ee20bdb42e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Placement.PlaceSurface
+  overlapMargin: 0.002
 --- !u!1 &1457368758
 GameObject:
   m_ObjectHideFlags: 0
@@ -4714,6 +4770,7 @@ GameObject:
   - component: {fileID: 1590366731}
   - component: {fileID: 1590366730}
   - component: {fileID: 1590366729}
+  - component: {fileID: 1590366732}
   m_Layer: 0
   m_Name: "\uC57C\uC678 \uCE74\uC6B4\uD130 \uC0C1\uD310"
   m_TagString: Untagged
@@ -4814,6 +4871,19 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1590366727}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1590366732
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1590366727}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a7c0dd90d0aff547ac0e1ee20bdb42e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Placement.PlaceSurface
+  overlapMargin: 0.002
 --- !u!1 &1620835357
 GameObject:
   m_ObjectHideFlags: 0

@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using Dosirak.Cooking;
 using Dosirak.Interaction;
 using Dosirak.Orders;
+using Dosirak.Placement;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -16,7 +17,7 @@ namespace Dosirak.Player
         [SerializeField] private Transform holdPoint;
         [SerializeField] private PlayerController controller;
         [SerializeField] private float reach = 2.5f;
-        [SerializeField] private float placeableNormalY = 0.7f;
+        [SerializeField] private PlacementPreview preview;
         [SerializeField] private int maxPieces = 3;
         [SerializeField] private float pieceSpacing = 0.08f;
 
@@ -26,6 +27,8 @@ namespace Dosirak.Player
         private readonly List<Item> heldPieces = new List<Item>();
         private IPieceSource pieceOrigin;
         private readonly List<string> promptParts = new List<string>();
+        // 이번 프레임에 내려놓기 동작이 잡힌 물건. 미리보기를 보여 줄 대상이다.
+        private Item placing;
 
         // 손에 든 물건 하나 (봉지, 바구니, 트레이, 보울, 봉투, 주걱).
         public Item HeldWhole { get; private set; }
@@ -42,7 +45,7 @@ namespace Dosirak.Player
             public PieceContainer Container;
             public Item Item;
             public bool CanPlace;
-            public Vector3 Point;
+            public Pose PlacePose;
         }
 
         private void Awake()
@@ -55,10 +58,21 @@ namespace Dosirak.Player
 
         private void Update()
         {
+            placing = null;
+            var acted = Refresh(out var placePose);
+            if (placing != null && !acted) preview.Show(placing, placePose);
+            else preview.Hide();
+        }
+
+        // 대상을 찾고 안내 문구를 만든 뒤 입력이 있으면 실행한다. 실행했으면 true.
+        private bool Refresh(out Pose placePose)
+        {
+            placePose = default;
             Target = null;
             Prompt = "";
-            if (!controller.IsActive) return;
-            if (!Physics.Raycast(cam.transform.position, cam.transform.forward, out var hit, reach)) return;
+            if (!controller.IsActive) return false;
+            var ray = new Ray(cam.transform.position, cam.transform.forward);
+            if (!Physics.Raycast(ray, out var hit, reach)) return false;
 
             Target = hit.collider.gameObject;
             var look = new Look
@@ -68,9 +82,12 @@ namespace Dosirak.Player
                 Interactable = hit.collider.GetComponentInParent<IInteractable>(),
                 Container = hit.collider.GetComponentInParent<PieceContainer>(),
                 Item = hit.collider.GetComponent<Item>(),
-                CanPlace = hit.normal.y > placeableNormalY,
-                Point = hit.point,
             };
+            // 놓을 물건은 든 물건 하나, 아니면 마지막에 든 낱개다.
+            var toPlace = HeldWhole != null ? HeldWhole : heldPieces.Count > 0 ? heldPieces[heldPieces.Count - 1] : null;
+            if (toPlace != null && hit.collider.TryGetComponent<PlaceSurface>(out var surface))
+                look.CanPlace = surface.TryGetPose(ray, reach, toPlace.LocalBox, out look.PlacePose);
+            placePose = look.PlacePose;
 
             var handAction = PlanHand(look, out var handLabel);
             var wholeAction = PlanWhole(look, out var wholeLabel);
@@ -82,9 +99,11 @@ namespace Dosirak.Player
             if (useLabel.Length > 0) promptParts.Add($"[{use.GetBindingDisplayString()}] {useLabel}");
             Prompt = string.Join("    ", promptParts);
 
-            if (hand.WasPressedThisFrame()) handAction?.Invoke();
-            else if (whole.WasPressedThisFrame()) wholeAction?.Invoke();
+            if (hand.WasPressedThisFrame() && handAction != null) handAction();
+            else if (whole.WasPressedThisFrame() && wholeAction != null) wholeAction();
             else if (use.WasPressedThisFrame() && useLabel.Length > 0) look.Interactable.Use();
+            else return false;
+            return true;
         }
 
         // 왼쪽 클릭. 꺼내기, 넣기, 들기, 내려놓기, 담기, 되돌리기.
@@ -142,11 +161,12 @@ namespace Dosirak.Player
             }
             if (!look.CanPlace) return null;
             label = "내려놓기";
-            var point = look.Point;
+            placing = last;
+            var pose = look.PlacePose;
             return () =>
             {
                 RemoveLastPiece();
-                last.PlaceAt(point);
+                last.PlaceAt(pose);
             };
         }
 
@@ -204,11 +224,12 @@ namespace Dosirak.Player
             }
             if (!look.CanPlace) return null;
             label = "내려놓기";
-            var point = look.Point;
+            placing = held;
+            var pose = look.PlacePose;
             return () =>
             {
                 HeldWhole = null;
-                held.PlaceAt(point);
+                held.PlaceAt(pose);
             };
         }
 
@@ -265,11 +286,12 @@ namespace Dosirak.Player
             }
             if (!look.CanPlace) return null;
             label = "통째로 내려놓기";
-            var point = look.Point;
+            placing = held;
+            var pose = look.PlacePose;
             return () =>
             {
                 HeldWhole = null;
-                held.PlaceAt(point);
+                held.PlaceAt(pose);
             };
         }
 

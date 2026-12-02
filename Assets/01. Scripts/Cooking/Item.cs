@@ -69,11 +69,14 @@ namespace Dosirak.Cooking
             box.enabled = false;
         }
 
-        public void PlaceAt(Vector3 point)
+        // 루트 기준 충돌 상자. 내려놓을 자리를 계산할 때 쓴다.
+        public Bounds LocalBox => new Bounds(box.center, box.size);
+
+        // pose는 PlaceSurface.TryGetPose가 계산한 루트 위치와 회전이다.
+        public void PlaceAt(Pose pose)
         {
             transform.SetParent(null, true);
-            var bottomOffset = box.size.y * 0.5f - box.center.y;
-            transform.SetPositionAndRotation(point + Vector3.up * bottomOffset, Quaternion.identity);
+            transform.SetPositionAndRotation(pose.position, pose.rotation);
             box.enabled = true;
         }
 

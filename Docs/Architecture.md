@@ -1,6 +1,6 @@
 # 코드 구조 (Architecture)
 
-> 상태: v0.4. 손 동작을 왼쪽 클릭 기본으로 바꾸고 IGrabbable과 Dispenser를 지웠다.
+> 상태: v0.5. 내려놓을 수 있는 면(`PlaceSurface`)과 내려놓기 미리보기를 추가했다.
 > 새 인터페이스나 SO 종류를 추가할 때는 이 문서를 먼저 고치고 사용자에게 알린다.
 
 ---
@@ -24,7 +24,8 @@
 | `Dosirak.Data` | `Assets/01. Scripts/Data/` | SO 정의 클래스 |
 | `Dosirak.Cooking` | `Assets/01. Scripts/Cooking/` | 물건(Item), 기구(튀김기, 슬라이서, 디스펜서), 용기(보울, 봉투) |
 | `Dosirak.Orders` | `Assets/01. Scripts/Orders/` | 손님, 만족도 평가 |
-| `Dosirak.Player` | `Assets/01. Scripts/Player/` | 1인칭 이동, 시선 레이캐스트, 손에 들기 |
+| `Dosirak.Player` | `Assets/01. Scripts/Player/` | 1인칭 이동, 시선 레이캐스트, 손에 들기, 내려놓기 미리보기 |
+| `Dosirak.Placement` | `Assets/01. Scripts/Placement/` | 물건을 놓는 면. 나중에 기구 배치(건설 모드)도 여기에 둔다 |
 | `Dosirak.PoC` | `Assets/01. Scripts/PoC/` | PoC 전용 임시 코드 (IMGUI HUD) |
 | `Dosirak.EditorTools` | `Assets/01. Scripts/Editor/` | 데이터, 프리팹, 씬 생성 메뉴 |
 
@@ -74,6 +75,18 @@
 - `PieceContainer.takeByHand`가 켜진 용기(가라아게 봉지, 튀김 바구니, 워머 트레이)만 오른쪽 클릭으로 통째로 든다. 꺼져 있는 주걱은 왼쪽 클릭으로 든다.
 - `FryerSlot`이 바구니를 받으면 바구니의 `Item.Home`에 자기를 적어 둔다. 바구니 내용물을 워머로 전부 옮기면 바구니가 `Home`으로 돌아간다.
 - 만족도는 `Customer`가 봉투 안의 완성 메뉴를 보고 계산한다. 익힘, 온도, 포장 정확도에 가중치를 곱해 별 1~5개로 바꾼다.
+
+---
+
+## 5-1. 내려놓기
+
+- 물건은 `PlaceSurface`가 붙은 면에만 내려놓는다. `PlaceSurface`는 같은 오브젝트의 `BoxCollider` 윗면을 놓는 범위로 쓴다. 기구 위, 물건 위, 바닥처럼 `PlaceSurface`가 없는 곳에는 놓이지 않는다.
+  - 이유. 예전에는 시선이 닿은 면이 위를 향하기만 하면 놓았다. 그래서 기구 위에 올라가거나, 충돌체와 모델이 어긋나 떠 보이는 문제가 생길 수 있었다.
+- 놓을 자리는 `PlaceSurface.TryGetPose` 하나로만 계산한다. 미리보기와 실제 내려놓기가 같은 결과를 쓰므로 둘이 어긋나지 않는다.
+  - 시선과 윗면 평면이 만나는 점을 쓴다. 물건이 면 밖으로 나가지 않게 안쪽으로 당기고, 다른 충돌체와 겹치면 놓지 못한다.
+  - 물건 충돌 상자의 바닥 중심이 면에 닿게 놓는다. 회전은 면의 방향을 따른다.
+- `PlacementPreview`(플레이어)가 놓일 자리에 든 물건의 렌더러를 복제해 반투명하게 보여 준다. 모양과 색은 그대로 두고 알파만 낮춘다.
+- 기구 배치(건설 모드)는 아직 없다. 만들 때 기구가 자기 윗면의 `PlaceSurface`를 함께 가지고 다니게 한다.
 
 ---
 

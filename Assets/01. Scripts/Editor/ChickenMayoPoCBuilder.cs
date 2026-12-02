@@ -4,6 +4,7 @@ using System.Linq;
 using Dosirak.Cooking;
 using Dosirak.Data;
 using Dosirak.Orders;
+using Dosirak.Placement;
 using Dosirak.Player;
 using Dosirak.PoC;
 using UnityEditor;
@@ -112,10 +113,11 @@ namespace Dosirak.EditorTools
             Box("앞벽 왼쪽", new Vector3(-2.3f, 1.25f, -2.3f), new Vector3(3.4f, 2.5f, 0.1f), WallColor);
             Box("앞벽 오른쪽", new Vector3(2.3f, 1.25f, -2.3f), new Vector3(3.4f, 2.5f, 0.1f), WallColor);
             Box("앞벽 위", new Vector3(0f, 2.25f, -2.3f), new Vector3(1.2f, 0.5f, 0.1f), WallColor);
-            Box("주문대", new Vector3(0f, CounterTop / 2f, -2.3f), new Vector3(1.2f, CounterTop, 0.5f), WoodColor);
-            Box("뒤 조리대", new Vector3(0f, CounterTop / 2f, 1.8f), new Vector3(6f, CounterTop, 0.7f), SteelColor);
-            Box("작업대", new Vector3(0f, CounterTop / 2f, 0.2f), new Vector3(1.6f, CounterTop, 0.7f), SteelColor);
-            Box("포장대", new Vector3(2.9f, CounterTop / 2f, -0.6f), new Vector3(0.7f, CounterTop, 2.2f), WoodColor);
+            // 물건을 내려놓을 수 있는 면은 작업대 윗면과 주걱 홈뿐이다.
+            Box("주문대", new Vector3(0f, CounterTop / 2f, -2.3f), new Vector3(1.2f, CounterTop, 0.5f), WoodColor).AddComponent<PlaceSurface>();
+            Box("뒤 조리대", new Vector3(0f, CounterTop / 2f, 1.8f), new Vector3(6f, CounterTop, 0.7f), SteelColor).AddComponent<PlaceSurface>();
+            Box("작업대", new Vector3(0f, CounterTop / 2f, 0.2f), new Vector3(1.6f, CounterTop, 0.7f), SteelColor).AddComponent<PlaceSurface>();
+            Box("포장대", new Vector3(2.9f, CounterTop / 2f, -0.6f), new Vector3(0.7f, CounterTop, 2.2f), WoodColor).AddComponent<PlaceSurface>();
 
             CardboardBoxObject("가라아게 박스", -2.7f, 1.8f, rawBagPrefab, rawBagData, chicken, itemPrefab);
             FryerBox(-2.0f, 1.8f, basketPrefab, basketData);
@@ -123,6 +125,7 @@ namespace Dosirak.EditorTools
             SlicerBox(-0.35f, 1.8f);
             PieceDispenserBox("밥솥", 0.25f, 1.8f, new Vector3(0.4f, 0.35f, 0.4f), new Color(0.92f, 0.90f, 0.86f), itemPrefab, rice, spatulaData);
             var spatulaHolder = Box("주걱 홈", new Vector3(0.65f, CounterTop + 0.06f, 1.8f), new Vector3(0.15f, 0.12f, 0.25f), new Color(0.55f, 0.75f, 0.90f));
+            spatulaHolder.AddComponent<PlaceSurface>();
             SceneItem(spatulaPrefab, spatulaData, spatulaHolder.transform.position + Vector3.up * 0.07f);
             PieceDispenserBox("지단 통", 1.1f, 1.8f, new Vector3(0.3f, 0.1f, 0.25f), new Color(0.95f, 0.70f, 0.20f), itemPrefab, egg, null);
             PieceDispenserBox("보울 더미", 1.6f, 1.8f, new Vector3(0.22f, 0.2f, 0.22f), new Color(0.11f, 0.11f, 0.10f), bowlPrefab, bowlData, null);
@@ -180,6 +183,7 @@ namespace Dosirak.EditorTools
             Set(interactor, "cam", cam);
             Set(interactor, "holdPoint", holdPoint.transform);
             Set(interactor, "controller", controller);
+            Set(interactor, "preview", player.AddComponent<PlacementPreview>());
 
             var hud = player.AddComponent<PoCHud>();
             Set(hud, "interactor", interactor);
