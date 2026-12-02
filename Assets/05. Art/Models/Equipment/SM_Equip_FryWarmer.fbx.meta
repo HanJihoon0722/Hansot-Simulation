@@ -12,6 +12,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_Lamp_WarmOrange
+    second: {fileID: 2100000, guid: 611aa961d2e67c6428ad39fb74916b22, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_PET_Clear
     second: {fileID: 2100000, guid: 0abc2a1aaf5c19540a6f24f6b3cf9d3f, type: 2}
   - first:
