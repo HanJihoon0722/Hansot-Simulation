@@ -108,12 +108,12 @@ namespace Dosirak.EditorTools
             light.shadows = LightShadows.Soft;
             lightGo.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
 
-            Box("바닥", new Vector3(0f, -0.05f, 0f), new Vector3(8f, 0.1f, 8f), FloorColor);
+            Set(Box("바닥", new Vector3(0f, -0.05f, 0f), new Vector3(8f, 0.1f, 8f), FloorColor).AddComponent<PlaceSurface>(), "isFloor", true);
             Box("뒷벽", new Vector3(0f, 1.25f, 2.3f), new Vector3(8f, 2.5f, 0.1f), WallColor);
             Box("앞벽 왼쪽", new Vector3(-2.3f, 1.25f, -2.3f), new Vector3(3.4f, 2.5f, 0.1f), WallColor);
             Box("앞벽 오른쪽", new Vector3(2.3f, 1.25f, -2.3f), new Vector3(3.4f, 2.5f, 0.1f), WallColor);
             Box("앞벽 위", new Vector3(0f, 2.25f, -2.3f), new Vector3(1.2f, 0.5f, 0.1f), WallColor);
-            // 물건을 내려놓을 수 있는 면은 작업대 윗면과 주걱 홈뿐이다.
+            // 물건을 내려놓을 수 있는 면은 바닥, 작업대 윗면, 주걱 홈뿐이다.
             Box("주문대", new Vector3(0f, CounterTop / 2f, -2.3f), new Vector3(1.2f, CounterTop, 0.5f), WoodColor).AddComponent<PlaceSurface>();
             Box("뒤 조리대", new Vector3(0f, CounterTop / 2f, 1.8f), new Vector3(6f, CounterTop, 0.7f), SteelColor).AddComponent<PlaceSurface>();
             Box("작업대", new Vector3(0f, CounterTop / 2f, 0.2f), new Vector3(1.6f, CounterTop, 0.7f), SteelColor).AddComponent<PlaceSurface>();
@@ -135,6 +135,12 @@ namespace Dosirak.EditorTools
             PieceDispenserBox("젓가락 통", 2.9f, -0.2f, new Vector3(0.2f, 0.15f, 0.2f), WoodColor, itemPrefab, chopsticks, null);
             PieceDispenserBox("물티슈 상자", 2.9f, -0.6f, new Vector3(0.25f, 0.1f, 0.2f), new Color(0.94f, 0.94f, 0.92f), itemPrefab, wipe, null);
             PieceDispenserBox("봉투 더미", 2.9f, -1.2f, new Vector3(0.3f, 0.08f, 0.25f), new Color(0.94f, 0.92f, 0.86f), bagPrefab, bagData, null);
+
+            // 옮길 수 있는 기구. 테이블은 가구(그리드 배치), 나머지는 손에 드는 작은 기구다.
+            foreach (var n in new[] { "주문대", "뒤 조리대", "작업대", "포장대" })
+                Set(GameObject.Find(n).AddComponent<Movable>(), "isFurniture", true);
+            foreach (var n in new[] { "가라아게 박스", "튀김기", "워머", "치킨 슬라이서", "밥솥", "주걱 홈", "지단 통", "보울 더미", "뚜껑 더미", "소스 통", "숟가락 통", "젓가락 통", "물티슈 상자", "봉투 더미" })
+                GameObject.Find(n).AddComponent<Movable>();
 
             var customerGo = Box("손님", new Vector3(0f, 0.85f, -3.0f), new Vector3(0.5f, 1.7f, 0.35f), new Color(0.55f, 0.45f, 0.40f));
             var customer = customerGo.AddComponent<Customer>();
@@ -183,7 +189,13 @@ namespace Dosirak.EditorTools
             Set(interactor, "cam", cam);
             Set(interactor, "holdPoint", holdPoint.transform);
             Set(interactor, "controller", controller);
-            Set(interactor, "preview", player.AddComponent<PlacementPreview>());
+            var preview = player.AddComponent<PlacementPreview>();
+            Set(interactor, "preview", preview);
+            var carrier = player.AddComponent<FixtureCarrier>();
+            Set(carrier, "holdPoint", holdPoint.transform);
+            Set(carrier, "preview", preview);
+            Set(carrier, "grid", player.AddComponent<PlacementGrid>());
+            Set(interactor, "carrier", carrier);
 
             var hud = player.AddComponent<PoCHud>();
             Set(hud, "interactor", interactor);

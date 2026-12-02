@@ -1,6 +1,5 @@
 // 내려놓을 자리에 든 물건의 모양과 색을 그대로 복제해 반투명하게 미리 보여 주는 컴포넌트
 using System.Collections.Generic;
-using Dosirak.Cooking;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -11,17 +10,18 @@ namespace Dosirak.Player
         [SerializeField, Range(0f, 1f)] private float alpha = 0.35f;
 
         private Transform root;
-        private Item source;
+        private Transform source;
         private int sourceRendererCount;
         private readonly List<MeshRenderer> renderers = new List<MeshRenderer>();
         private readonly List<Material> materials = new List<Material>();
 
-        public void Show(Item item, Pose pose)
+        // target은 놓을 대상의 루트(물건 또는 기구)다. 자식으로 딸린 것까지 함께 보여 준다.
+        public void Show(Transform target, Pose pose)
         {
             if (root == null) root = new GameObject("내려놓기 미리보기").transform;
-            CollectVisibleRenderers(item);
-            // 든 물건이 바뀌거나 봉지 안 내용물처럼 보이는 렌더러 수가 바뀌면 다시 만든다.
-            if (item != source || renderers.Count != sourceRendererCount) Rebuild(item);
+            CollectVisibleRenderers(target);
+            // 대상이 바뀌거나 봉지 안 내용물처럼 보이는 렌더러 수가 바뀌면 다시 만든다.
+            if (target != source || renderers.Count != sourceRendererCount) Rebuild(target);
             root.SetPositionAndRotation(pose.position, pose.rotation);
             root.gameObject.SetActive(true);
         }
@@ -31,16 +31,17 @@ namespace Dosirak.Player
             if (root != null) root.gameObject.SetActive(false);
         }
 
-        private void CollectVisibleRenderers(Item item)
+        // 숨겨 둔 가구(forceRenderingOff)도 복제한다. 꺼진 렌더러(봉지 안 내용물 등)만 뺀다.
+        private void CollectVisibleRenderers(Transform target)
         {
-            item.GetComponentsInChildren(false, renderers);
+            target.GetComponentsInChildren(false, renderers);
             renderers.RemoveAll(r => !r.enabled);
         }
 
-        private void Rebuild(Item item)
+        private void Rebuild(Transform target)
         {
             Clear();
-            var itemTransform = item.transform;
+            var itemTransform = target;
             var itemScale = itemTransform.lossyScale;
             foreach (var r in renderers)
             {
@@ -68,7 +69,7 @@ namespace Dosirak.Player
                 }
                 ghost.sharedMaterials = ghostMaterials;
             }
-            source = item;
+            source = target;
             sourceRendererCount = renderers.Count;
         }
 

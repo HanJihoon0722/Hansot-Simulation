@@ -171,7 +171,13 @@ namespace Dosirak.EditorTools
             Set(interactor, "cam", cam);
             Set(interactor, "holdPoint", holdPoint.transform);
             Set(interactor, "controller", controller);
-            Set(interactor, "preview", player.AddComponent<PlacementPreview>());
+            var preview = player.AddComponent<PlacementPreview>();
+            Set(interactor, "preview", preview);
+            var carrier = player.AddComponent<FixtureCarrier>();
+            Set(carrier, "holdPoint", holdPoint.transform);
+            Set(carrier, "preview", preview);
+            Set(carrier, "grid", player.AddComponent<PlacementGrid>());
+            Set(interactor, "carrier", carrier);
         }
 
         private static void Spot(Transform parent, string name, Vector3 position, float kelvin, float intensity, bool shadows)

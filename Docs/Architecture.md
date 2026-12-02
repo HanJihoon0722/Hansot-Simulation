@@ -1,6 +1,6 @@
 # 코드 구조 (Architecture)
 
-> 상태: v0.5. 내려놓을 수 있는 면(`PlaceSurface`)과 내려놓기 미리보기를 추가했다.
+> 상태: v0.6. 기구 옮기기(`Movable`, `FixtureCarrier`, `PlacementGrid`)와 바닥 내려놓기를 추가했다.
 > 새 인터페이스나 SO 종류를 추가할 때는 이 문서를 먼저 고치고 사용자에게 알린다.
 
 ---
@@ -24,8 +24,8 @@
 | `Dosirak.Data` | `Assets/01. Scripts/Data/` | SO 정의 클래스 |
 | `Dosirak.Cooking` | `Assets/01. Scripts/Cooking/` | 물건(Item), 기구(튀김기, 슬라이서, 디스펜서), 용기(보울, 봉투) |
 | `Dosirak.Orders` | `Assets/01. Scripts/Orders/` | 손님, 만족도 평가 |
-| `Dosirak.Player` | `Assets/01. Scripts/Player/` | 1인칭 이동, 시선 레이캐스트, 손에 들기, 내려놓기 미리보기 |
-| `Dosirak.Placement` | `Assets/01. Scripts/Placement/` | 물건을 놓는 면. 나중에 기구 배치(건설 모드)도 여기에 둔다 |
+| `Dosirak.Player` | `Assets/01. Scripts/Player/` | 1인칭 이동, 시선 레이캐스트, 손에 들기, 내려놓기 미리보기, 기구 옮기기와 바닥 그리드 표시 |
+| `Dosirak.Placement` | `Assets/01. Scripts/Placement/` | 물건을 놓는 면, 옮길 수 있는 기구 표시 |
 | `Dosirak.PoC` | `Assets/01. Scripts/PoC/` | PoC 전용 임시 코드 (IMGUI HUD) |
 | `Dosirak.EditorTools` | `Assets/01. Scripts/Editor/` | 데이터, 프리팹, 씬 생성 메뉴 |
 
@@ -87,7 +87,21 @@
   - 다른 충돌체와 겹치면 `Physics.ComputePenetration`으로 겹친 깊이만큼 면을 따라 옆으로 밀어 딱 붙인다(최대 `pushIterations`번). 위아래로만 풀리는 겹침, 다 밀어도 남는 겹침, 밀린 바닥 중심이 면 밖인 경우는 놓지 못한다.
   - `ComputePenetration`은 켜진 충돌체가 있어야 해서, `PlaceSurface`가 처음 쓸 때 Ignore Raycast 층의 트리거 상자("놓기 겹침 검사")를 하나 만든다. 시선 레이캐스트와 겹침 검사에는 잡히지 않는다.
 - `PlacementPreview`(플레이어)가 놓일 자리에 든 물건의 렌더러를 복제해 반투명하게 보여 준다. 모양과 색은 그대로 두고 알파만 낮춘다.
-- 기구 배치(건설 모드)는 아직 없다. 만들 때 기구가 자기 윗면의 `PlaceSurface`를 함께 가지고 다니게 한다.
+- 바닥도 `PlaceSurface`다. `isFloor`가 켜진 면에만 가구를 놓는다.
+
+## 5-2. 기구 옮기기
+
+- `Movable`(`Dosirak.Placement`)이 붙은 오브젝트가 옮길 수 있는 기구다. 기구의 루트에 붙인다. `isFurniture`가 켜져 있으면 가구, 꺼져 있으면 작은 기구다.
+  - 기구 크기(`LocalBox`)는 루트 아래 BoxCollider 중 `Item`에 속하지 않은 것을 루트 기준으로 합쳐 구한다.
+- `FixtureCarrier`(플레이어)가 드는 동안의 상태를 맡는다. 입력은 `PlayerInteractor`가 읽어 넘긴다. 드는 동안 `PlayerInteractor`의 다른 손 동작은 멈춘다.
+  - 들 때 기구 윗면 위 기둥 공간(`riderHeight`)에서, 바닥 높이가 윗면에 닿아 있고 중심이 윗면 안에 있는 `Item`, `Movable`을 찾아 기구의 자식으로 잠시 옮긴다. 놓거나 취소하면 원래 부모로 돌려놓는다.
+  - 드는 동안 기구와 올려진 것의 충돌체를 끄고, 끝나면 원래 켜짐 상태로 되돌린다.
+  - 가구는 렌더러를 `forceRenderingOff`로 숨기고 제자리에 둔다. 놓을 때 옮기고, 취소하면 다시 보이기만 한다. 놓을 자리는 `PlaceSurface.TryGetGridPose`가 계산한다. 면의 최소 모서리 기준으로 `cellSize` 칸에 맞추고, 면 방향 기준 90도 단위로 돌린다. 플레이어를 포함한 다른 충돌체와 겹치면 물건과 같은 방식으로 밀어 붙이고, 밀린 방향은 칸에 다시 맞추지 않는다(폭이 10cm 단위가 아닌 기구도 벽에 틈 없이 붙도록). 그래도 겹치면 놓지 못한다.
+  - 가구를 드는 동안 바닥을 찾는 시선은 다른 기구와 물건을 통과하고 벽처럼 그 밖의 것에서 멈춘다. 옆 기구를 가리켜도 그 아래 바닥에 대고 밀어 붙일 수 있다.
+  - 작은 기구는 손(`HoldPoint`)에 들고 `TryGetPose`로 물건과 똑같이 놓는다. 취소하면 원래 부모와 위치로 돌아간다.
+- `PlacementPreview`는 대상 루트 아래 렌더러를 복제하므로, 자식으로 옮겨 둔 올려진 것까지 함께 보여 준다. 숨김(`forceRenderingOff`)은 복제할 때 무시한다.
+- `PlacementGrid`(플레이어)가 가구를 드는 동안 시선이 닿은 바닥 주변에 그리드 선을 보여 준다. 선 위치는 놓는 칸과 같은 기준이다.
+- 가벽, 문, 새로 산 기구 꺼내기(별도 건설 모드 키)는 아직 없다.
 
 ---
 
@@ -100,6 +114,8 @@
 | Hand | 마우스 왼쪽 | 기본 손 동작. 꺼내기, 넣기, 들기, 내려놓기, 담기, 건네기 |
 | Whole | 마우스 오른쪽 | 낱개를 꺼낼 수 있는 용기를 통째로 들고 내려놓기, 전부 옮기기. 낱개를 꺼낸 봉지에 다시 넣기 |
 | Use | E | 기구 조작. 튀김기 바구니 내리기와 올리기, 박스 열기와 닫기 |
+| Carry | F (길게 누르기, Hold) | 기구 들기. 들고 있을 때 짧게 누르면 취소 |
+| Rotate | R | 가구를 든 동안 90도 돌리기 |
 | ToggleCursor | Tab | 마우스 커서 잠금과 해제 |
 
 - 키 배치는 PoC를 직접 해 보며 바꾼다. 자세한 규칙은 GDD 3절 "손 동작" 표를 따른다.

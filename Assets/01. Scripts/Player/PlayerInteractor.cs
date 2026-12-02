@@ -1,4 +1,4 @@
-// 시선 레이캐스트로 대상을 찾고 기본 손 동작(왼쪽 클릭), 용기 통째로 동작(오른쪽 클릭), 기구 사용(E)을 처리하는 컴포넌트
+// 시선 레이캐스트로 대상을 찾고 기본 손 동작(왼쪽 클릭), 용기 통째로 동작(오른쪽 클릭), 기구 사용(E), 기구 들기(F 길게)를 처리하는 컴포넌트
 using System;
 using System.Collections.Generic;
 using Dosirak.Cooking;
@@ -18,12 +18,15 @@ namespace Dosirak.Player
         [SerializeField] private PlayerController controller;
         [SerializeField] private float reach = 2.5f;
         [SerializeField] private PlacementPreview preview;
+        [SerializeField] private FixtureCarrier carrier;
         [SerializeField] private int maxPieces = 3;
         [SerializeField] private float pieceSpacing = 0.08f;
 
         private InputAction hand;
         private InputAction whole;
         private InputAction use;
+        private InputAction carry;
+        private InputAction rotate;
         private readonly List<Item> heldPieces = new List<Item>();
         private IPieceSource pieceOrigin;
         private readonly List<string> promptParts = new List<string>();
@@ -54,13 +57,20 @@ namespace Dosirak.Player
             hand = map.FindAction("Hand", true);
             whole = map.FindAction("Whole", true);
             use = map.FindAction("Use", true);
+            carry = map.FindAction("Carry", true);
+            rotate = map.FindAction("Rotate", true);
         }
 
         private void Update()
         {
+            if (carrier.IsCarrying)
+            {
+                RefreshCarrying();
+                return;
+            }
             placing = null;
             var acted = Refresh(out var placePose);
-            if (placing != null && !acted) preview.Show(placing, placePose);
+            if (placing != null && !acted) preview.Show(placing.transform, placePose);
             else preview.Hide();
         }
 
@@ -92,18 +102,55 @@ namespace Dosirak.Player
             var handAction = PlanHand(look, out var handLabel);
             var wholeAction = PlanWhole(look, out var wholeLabel);
             var useLabel = look.Interactable != null ? look.Interactable.UseLabel : "";
+            var movable = PlanCarry(hit.collider);
 
             promptParts.Clear();
             if (handAction != null) promptParts.Add($"[{hand.GetBindingDisplayString()}] {handLabel}");
             if (wholeAction != null) promptParts.Add($"[{whole.GetBindingDisplayString()}] {wholeLabel}");
             if (useLabel.Length > 0) promptParts.Add($"[{use.GetBindingDisplayString()}] {useLabel}");
+            if (movable != null) promptParts.Add($"[{carry.GetBindingDisplayString(InputBinding.DisplayStringOptions.DontIncludeInteractions)} 길게] 옮기기");
             Prompt = string.Join("    ", promptParts);
 
             if (hand.WasPressedThisFrame() && handAction != null) handAction();
             else if (whole.WasPressedThisFrame() && wholeAction != null) wholeAction();
             else if (use.WasPressedThisFrame() && useLabel.Length > 0) look.Interactable.Use();
+            else if (carry.WasPerformedThisFrame() && movable != null) carrier.PickUp(movable);
             else return false;
             return true;
+        }
+
+        // 손이 비어 있고 물건이 아닌 기구를 보고 있으면 그 기구를 든다.
+        private Movable PlanCarry(Collider target)
+        {
+            if (HeldWhole != null || heldPieces.Count > 0) return null;
+            if (target.GetComponentInParent<Item>() != null) return null;
+            return target.GetComponentInParent<Movable>();
+        }
+
+        // 기구를 들고 있는 동안. 다른 손 동작은 하지 않는다.
+        private void RefreshCarrying()
+        {
+            Target = null;
+            preview.Hide();
+            if (!controller.IsActive)
+            {
+                Prompt = "";
+                return;
+            }
+            if (carry.WasPressedThisFrame())
+            {
+                carrier.Cancel();
+                Prompt = "";
+                return;
+            }
+            var ray = new Ray(cam.transform.position, cam.transform.forward);
+            var furniture = carrier.IsFurniture;
+            var canPlace = carrier.Tick(ray, reach, hand.WasPressedThisFrame(), rotate.WasPressedThisFrame());
+            promptParts.Clear();
+            if (canPlace) promptParts.Add($"[{hand.GetBindingDisplayString()}] 내려놓기");
+            if (furniture) promptParts.Add($"[{rotate.GetBindingDisplayString()}] 돌리기");
+            promptParts.Add($"[{carry.GetBindingDisplayString(InputBinding.DisplayStringOptions.DontIncludeInteractions)}] 취소");
+            Prompt = string.Join("    ", promptParts);
         }
 
         // 왼쪽 클릭. 꺼내기, 넣기, 들기, 내려놓기, 담기, 되돌리기.
