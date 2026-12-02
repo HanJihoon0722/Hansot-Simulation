@@ -47,6 +47,8 @@ namespace Dosirak.Player
             public IInteractable Interactable;
             public PieceContainer Container;
             public Item Item;
+            // 물건이 아닌 옮길 수 있는 기구.
+            public Movable Movable;
             public bool CanPlace;
             public Pose PlacePose;
         }
@@ -92,6 +94,7 @@ namespace Dosirak.Player
                 Interactable = hit.collider.GetComponentInParent<IInteractable>(),
                 Container = hit.collider.GetComponentInParent<PieceContainer>(),
                 Item = hit.collider.GetComponent<Item>(),
+                Movable = hit.collider.GetComponentInParent<Item>() == null ? hit.collider.GetComponentInParent<Movable>() : null,
             };
             // 놓을 물건은 든 물건 하나, 아니면 마지막에 든 낱개다.
             var toPlace = HeldWhole != null ? HeldWhole : heldPieces.Count > 0 ? heldPieces[heldPieces.Count - 1] : null;
@@ -102,7 +105,7 @@ namespace Dosirak.Player
             var handAction = PlanHand(look, out var handLabel);
             var wholeAction = PlanWhole(look, out var wholeLabel);
             var useLabel = look.Interactable != null ? look.Interactable.UseLabel : "";
-            var movable = PlanCarry(hit.collider);
+            var movable = PlanCarry(look);
 
             promptParts.Clear();
             if (handAction != null) promptParts.Add($"[{hand.GetBindingDisplayString()}] {handLabel}");
@@ -119,12 +122,11 @@ namespace Dosirak.Player
             return true;
         }
 
-        // 손이 비어 있고 물건이 아닌 기구를 보고 있으면 그 기구를 든다.
-        private Movable PlanCarry(Collider target)
+        // F 길게 누르기. 손이 비어 있고 가구나 조리 기구를 보고 있으면 그 기구를 든다. 통째로 드는 것(Pack)은 오른쪽 클릭이 맡는다.
+        private Movable PlanCarry(Look look)
         {
             if (HeldWhole != null || heldPieces.Count > 0) return null;
-            if (target.GetComponentInParent<Item>() != null) return null;
-            return target.GetComponentInParent<Movable>();
+            return look.Movable != null && !look.Movable.IsPack ? look.Movable : null;
         }
 
         // 기구를 들고 있는 동안. 다른 손 동작은 하지 않는다.
@@ -137,16 +139,24 @@ namespace Dosirak.Player
                 Prompt = "";
                 return;
             }
+            var ray = new Ray(cam.transform.position, cam.transform.forward);
+            promptParts.Clear();
+            // 통째로 든 것(디스펜서, 박스)은 봉지처럼 오른쪽 클릭으로 내려놓는다. 취소는 없다.
+            if (carrier.Carried.IsPack)
+            {
+                if (carrier.Tick(ray, reach, whole.WasPressedThisFrame(), false))
+                    promptParts.Add($"[{whole.GetBindingDisplayString()}] 통째로 내려놓기");
+                Prompt = string.Join("    ", promptParts);
+                return;
+            }
             if (carry.WasPressedThisFrame())
             {
                 carrier.Cancel();
                 Prompt = "";
                 return;
             }
-            var ray = new Ray(cam.transform.position, cam.transform.forward);
             var furniture = carrier.IsFurniture;
             var canPlace = carrier.Tick(ray, reach, hand.WasPressedThisFrame(), rotate.WasPressedThisFrame());
-            promptParts.Clear();
             if (canPlace) promptParts.Add($"[{hand.GetBindingDisplayString()}] 내려놓기");
             if (furniture) promptParts.Add($"[{rotate.GetBindingDisplayString()}] 돌리기");
             promptParts.Add($"[{carry.GetBindingDisplayString(InputBinding.DisplayStringOptions.DontIncludeInteractions)}] 취소");
@@ -280,12 +290,19 @@ namespace Dosirak.Player
             };
         }
 
-        // 오른쪽 클릭. 봉지, 바구니, 트레이를 통째로 들고 내려놓기, 전부 옮기기. 낱개를 봉지에 다시 넣기.
+        // 오른쪽 클릭. 봉지, 바구니, 트레이, 디스펜서를 통째로 들고 내려놓기, 전부 옮기기. 낱개를 봉지에 다시 넣기.
         private Action PlanWhole(Look look, out string label)
         {
             label = "";
             if (HeldWhole == null && heldPieces.Count == 0)
             {
+                // 디스펜서, 종이 박스, 주걱 홈은 기구 옮기기로 통째로 든다.
+                if (look.Movable != null && look.Movable.IsPack)
+                {
+                    label = "통째로 들기";
+                    var movable = look.Movable;
+                    return () => carrier.PickUp(movable);
+                }
                 if (look.Item == null || !IsPack(look.Item)) return null;
                 label = "통째로 들기";
                 var item = look.Item;

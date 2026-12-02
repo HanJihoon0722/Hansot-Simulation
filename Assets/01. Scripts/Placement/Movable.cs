@@ -1,15 +1,26 @@
-// 옮길 수 있는 기구 표시. 가구(그리드 배치)인지 작은 기구(손에 들고 자유 배치)인지와 기구 크기를 알려 준다
+// 옮길 수 있는 기구 표시. 옮기는 방식(가구, 조리 기구, 통째로 드는 것)과 기구 크기를 알려 준다
 using Dosirak.Cooking;
 using UnityEngine;
 
 namespace Dosirak.Placement
 {
+    public enum MoveKind
+    {
+        // 바닥에 그리드로 놓는 가구 (테이블, 선반, 냉장고). F 길게 누르기로 든다.
+        Furniture,
+        // 손에 들고 자유 배치하는 조리 기구 (밥솥, 튀김기). F 길게 누르기로 든다.
+        Appliance,
+        // 봉지처럼 오른쪽 클릭으로 통째로 드는 것 (디스펜서, 종이 박스, 주걱 홈).
+        Pack,
+    }
+
     public class Movable : MonoBehaviour
     {
-        // 켜져 있으면 바닥에 그리드로 놓는 가구, 꺼져 있으면 손에 들고 물건처럼 놓는 작은 기구다.
-        [SerializeField] private bool isFurniture;
+        [SerializeField] private MoveKind kind = MoveKind.Appliance;
 
-        public bool IsFurniture => isFurniture;
+        public MoveKind Kind => kind;
+        public bool IsFurniture => kind == MoveKind.Furniture;
+        public bool IsPack => kind == MoveKind.Pack;
 
         // 루트 위치와 방향 기준 기구 크기(m 단위, 루트 크기 배율은 적용된 값). 루트 아래 BoxCollider 중
         // 담긴 물건(Item)이나 올려 둔 다른 기구(Movable)에 속하지 않은 것을 합친다.

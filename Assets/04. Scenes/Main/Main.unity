@@ -350,7 +350,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 73b9b47324a001841843517e93e284b2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Placement.Movable
-  isFurniture: 1
+  kind: 0
 --- !u!1 &191215528
 GameObject:
   m_ObjectHideFlags: 0
@@ -973,7 +973,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 73b9b47324a001841843517e93e284b2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Placement.Movable
-  isFurniture: 1
+  kind: 0
 --- !u!1 &429026066
 GameObject:
   m_ObjectHideFlags: 0
@@ -1310,7 +1310,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 73b9b47324a001841843517e93e284b2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Placement.Movable
-  isFurniture: 0
+  kind: 1
 --- !u!65 &505118259
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2567,7 +2567,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 73b9b47324a001841843517e93e284b2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Placement.Movable
-  isFurniture: 1
+  kind: 0
 --- !u!1 &952785312
 GameObject:
   m_ObjectHideFlags: 0
@@ -3697,7 +3697,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 73b9b47324a001841843517e93e284b2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Placement.Movable
-  isFurniture: 1
+  kind: 0
 --- !u!1 &1274092427
 GameObject:
   m_ObjectHideFlags: 0
@@ -4224,7 +4224,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 73b9b47324a001841843517e93e284b2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Placement.Movable
-  isFurniture: 1
+  kind: 0
 --- !u!1 &1457368758
 GameObject:
   m_ObjectHideFlags: 0
@@ -4679,7 +4679,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 73b9b47324a001841843517e93e284b2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Placement.Movable
-  isFurniture: 1
+  kind: 0
 --- !u!1 &1512561478
 GameObject:
   m_ObjectHideFlags: 0
@@ -4848,7 +4848,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 73b9b47324a001841843517e93e284b2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Placement.Movable
-  isFurniture: 1
+  kind: 0
 --- !u!1 &1584184361
 GameObject:
   m_ObjectHideFlags: 0
@@ -5214,7 +5214,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 73b9b47324a001841843517e93e284b2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Placement.Movable
-  isFurniture: 1
+  kind: 0
 --- !u!1 &1747077524
 GameObject:
   m_ObjectHideFlags: 0
@@ -5744,7 +5744,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 73b9b47324a001841843517e93e284b2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Placement.Movable
-  isFurniture: 1
+  kind: 0
 --- !u!1 &1902382828
 GameObject:
   m_ObjectHideFlags: 0
@@ -6452,7 +6452,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 73b9b47324a001841843517e93e284b2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Placement.Movable
-  isFurniture: 1
+  kind: 0
 --- !u!1 &2131852474
 GameObject:
   m_ObjectHideFlags: 0

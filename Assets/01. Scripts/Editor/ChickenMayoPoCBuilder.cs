@@ -136,11 +136,13 @@ namespace Dosirak.EditorTools
             PieceDispenserBox("물티슈 상자", 2.9f, -0.6f, new Vector3(0.25f, 0.1f, 0.2f), new Color(0.94f, 0.94f, 0.92f), itemPrefab, wipe, null);
             PieceDispenserBox("봉투 더미", 2.9f, -1.2f, new Vector3(0.3f, 0.08f, 0.25f), new Color(0.94f, 0.92f, 0.86f), bagPrefab, bagData, null);
 
-            // 옮길 수 있는 기구. 테이블은 가구(그리드 배치), 나머지는 손에 드는 작은 기구다.
+            // 옮길 수 있는 기구. 테이블은 가구, 조리 기구는 F로 들고, 디스펜서와 박스는 오른쪽 클릭으로 통째로 든다.
             foreach (var n in new[] { "주문대", "뒤 조리대", "작업대", "포장대" })
-                Set(GameObject.Find(n).AddComponent<Movable>(), "isFurniture", true);
-            foreach (var n in new[] { "가라아게 박스", "튀김기", "워머", "치킨 슬라이서", "밥솥", "주걱 홈", "지단 통", "보울 더미", "뚜껑 더미", "소스 통", "숟가락 통", "젓가락 통", "물티슈 상자", "봉투 더미" })
-                GameObject.Find(n).AddComponent<Movable>();
+                Set(GameObject.Find(n).AddComponent<Movable>(), "kind", (int)MoveKind.Furniture);
+            foreach (var n in new[] { "튀김기", "워머", "치킨 슬라이서", "밥솥" })
+                Set(GameObject.Find(n).AddComponent<Movable>(), "kind", (int)MoveKind.Appliance);
+            foreach (var n in new[] { "가라아게 박스", "주걱 홈", "지단 통", "보울 더미", "뚜껑 더미", "소스 통", "숟가락 통", "젓가락 통", "물티슈 상자", "봉투 더미" })
+                Set(GameObject.Find(n).AddComponent<Movable>(), "kind", (int)MoveKind.Pack);
 
             var customerGo = Box("손님", new Vector3(0f, 0.85f, -3.0f), new Vector3(0.5f, 1.7f, 0.35f), new Color(0.55f, 0.45f, 0.40f));
             var customer = customerGo.AddComponent<Customer>();
