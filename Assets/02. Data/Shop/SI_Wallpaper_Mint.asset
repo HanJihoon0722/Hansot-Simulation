@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a4ccefa51c86d245b67f93e10568a38, type: 3}
+  m_Name: SI_Wallpaper_Mint
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Data.ShopItemData
+  displayName: "\uBBFC\uD2B8 \uBCBD\uC9C0"
+  icon: {fileID: 2800000, guid: 1d72aec216850b64db3869f0b0242150, type: 3}
+  price: 60000
+  unlockLevel: 0
+  category: 2
+  fixturePrefab: {fileID: 0}
+  bagBox: {fileID: 1927663335927927742, guid: 0009f325fa66f89469904dca7c0b4d07, type: 3}
+  bagPrefab: {fileID: 8460723671915575288, guid: 54d1e7a2a55940d4a9549af775380ea1, type: 3}
+  bagKind: {fileID: 11400000, guid: 0fcc622521a80864484fc12afa12a372, type: 2}
+  fillKind: {fileID: 11400000, guid: baf79fe07142f384faedba19b700e402, type: 2}
+  piecePrefab: {fileID: 5223763309785552143, guid: 0dfcbf3e64171d1499a9796e469d2565, type: 3}
+  bagsPerBox: 4

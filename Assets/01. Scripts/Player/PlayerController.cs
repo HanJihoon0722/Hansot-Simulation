@@ -37,6 +37,18 @@ namespace Dosirak.Player
         public bool IsActive => Cursor.lockState == CursorLockMode.Locked;
         // 켜져 있는 동안 마우스로 시선을 돌리지 않는다. 기구를 마우스로 돌리는 동안 쓴다.
         public bool LookLocked { get; set; }
+        // 구매 창 같은 메뉴가 열려 있는 동안 커서를 풀어 두고, Tab으로 다시 잠그지 않는다.
+        public bool MenuOpen
+        {
+            get => menuOpen;
+            set
+            {
+                menuOpen = value;
+                SetCursorLocked(!value);
+            }
+        }
+
+        private bool menuOpen;
 
         private void Awake()
         {
@@ -65,7 +77,7 @@ namespace Dosirak.Player
 
         private void Update()
         {
-            if (toggleCursor.WasPressedThisFrame()) SetCursorLocked(!IsActive);
+            if (!menuOpen && toggleCursor.WasPressedThisFrame()) SetCursorLocked(!IsActive);
             if (!IsActive) return;
 
             var lookDelta = LookLocked ? Vector2.zero : look.ReadValue<Vector2>() * lookSensitivity;

@@ -8,20 +8,26 @@ namespace Dosirak.Player
     public class PlacementPreview : MonoBehaviour
     {
         [SerializeField, Range(0f, 1f)] private float alpha = 0.35f;
+        // 놓을 수 없는 자리에서 미리보기에 입히는 색(알파 포함).
+        [SerializeField] private Color blockedColor = new Color(1f, 0.15f, 0.1f, 0.45f);
 
         private Transform root;
         private Transform source;
         private int sourceRendererCount;
         private readonly List<MeshRenderer> renderers = new List<MeshRenderer>();
         private readonly List<Material> materials = new List<Material>();
+        // materials의 원래 색. 빨간색에서 되돌릴 때 쓴다.
+        private readonly List<Color> colors = new List<Color>();
+        private bool shownBlocked;
 
-        // target은 놓을 대상의 루트(물건 또는 기구)다. 자식으로 딸린 것까지 함께 보여 준다.
-        public void Show(Transform target, Pose pose)
+        // target은 놓을 대상의 루트(물건 또는 기구)다. 자식으로 딸린 것까지 함께 보여 준다. blocked면 놓을 수 없는 자리라 빨갛게 보인다.
+        public void Show(Transform target, Pose pose, bool blocked = false)
         {
             if (root == null) root = new GameObject("내려놓기 미리보기").transform;
             CollectVisibleRenderers(target);
             // 대상이 바뀌거나 봉지 안 내용물처럼 보이는 렌더러 수가 바뀌면 다시 만든다.
             if (target != source || renderers.Count != sourceRendererCount) Rebuild(target);
+            if (blocked != shownBlocked) Tint(blocked);
             root.SetPositionAndRotation(pose.position, pose.rotation);
             root.gameObject.SetActive(true);
         }
@@ -67,11 +73,19 @@ namespace Dosirak.Player
                 {
                     ghostMaterials[i] = MakeTransparent(sourceMaterials[i], alpha);
                     materials.Add(ghostMaterials[i]);
+                    colors.Add(ghostMaterials[i].GetColor("_BaseColor"));
                 }
                 ghost.sharedMaterials = ghostMaterials;
             }
             source = target;
             sourceRendererCount = renderers.Count;
+            shownBlocked = false;
+        }
+
+        private void Tint(bool blocked)
+        {
+            for (var i = 0; i < materials.Count; i++) materials[i].SetColor("_BaseColor", blocked ? blockedColor : colors[i]);
+            shownBlocked = blocked;
         }
 
         // URP Lit 재질을 복제해 투명(알파 블렌드)으로 바꾸고 알파만 낮춘다. 색과 텍스처는 그대로다.
@@ -104,6 +118,7 @@ namespace Dosirak.Player
                 for (var i = root.childCount - 1; i >= 0; i--) Destroy(root.GetChild(i).gameObject);
             foreach (var m in materials) Destroy(m);
             materials.Clear();
+            colors.Clear();
             source = null;
         }
 

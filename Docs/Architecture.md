@@ -1,6 +1,6 @@
 # 코드 구조 (Architecture)
 
-> 상태: v0.9. 바닥재와 벽지(`FinishData`, `FinishSurface`, `FinishPainter`, `ItemData.finish`)를 추가했다. 바닥재와 벽지는 봉지와 같은 낱개로 다룬다.
+> 상태: v0.10. 돈(`Wallet`), 상품(`ShopItemData`), PC 구매 창, 택배 존과 택배 상자(`Dosirak.Shop`)를 추가했다. 놓을 수 없는 자리의 미리보기를 빨갛게 보인다.
 > 새 인터페이스나 SO 종류를 추가할 때는 이 문서를 먼저 고치고 사용자에게 알린다.
 
 ---
@@ -26,6 +26,7 @@
 | `Dosirak.Orders` | `Assets/01. Scripts/Orders/` | 손님, 만족도 평가 |
 | `Dosirak.Player` | `Assets/01. Scripts/Player/` | 1인칭 이동(걷기, 달리기, 점프, 앉기), 시선 레이캐스트, 손에 들기, 내려놓기 미리보기, 기구 옮기기와 바닥, 벽 그리드 표시, 조준점과 안내 문구 HUD |
 | `Dosirak.Placement` | `Assets/01. Scripts/Placement/` | 물건을 놓는 면, 옮길 수 있는 기구 표시 |
+| `Dosirak.Shop` | `Assets/01. Scripts/Shop/` | 돈, PC 구매 창, 택배 존과 택배 상자 |
 | `Dosirak.PoC` | `Assets/01. Scripts/PoC/` | PoC 전용 임시 코드 (IMGUI HUD) |
 | `Dosirak.EditorTools` | `Assets/01. Scripts/Editor/` | 데이터, 프리팹, 씬 생성 메뉴 |
 
@@ -40,7 +41,7 @@
 |---|---|---|
 | `IPieceSource` | 왼쪽 클릭으로 1개를 꺼내 준다. 다음에 나올 종류(`NextKind`)를 알려 주고, 도구가 필요하면 도구를 확인한다. 꺼낸 것을 다시 받는 것(`CanReturn`, `Return`)도 맡는다 | `PieceContainer`, `PieceDispenser`(지단 통, 뚜껑 더미, 보울 더미, 봉투 더미, 밥솥 등), `Slicer`(완료된 것) |
 | `IItemReceiver` | 손에 든 물건이나 낱개를 받을 수 있는지 판정하고 받는다 | `PieceContainer`, `FryerSlot`, `WarmerSlot`, `CardboardBox`(봉지), `Slicer`, `BowlContainer`, `BagContainer`, `Customer` |
-| `IInteractable` | E 키로 기구를 조작한다. 프롬프트 문구(`UseLabel`)를 가진다. 문구가 비어 있으면 지금은 조작할 수 없다 | `FryerSlot`(바구니 내리기와 올리기), `CardboardBox`(상자 열기와 닫기) |
+| `IInteractable` | E 키로 기구를 조작한다. 프롬프트 문구(`UseLabel`)를 가진다. 문구가 비어 있으면 지금은 조작할 수 없다 | `FryerSlot`(바구니 내리기와 올리기), `CardboardBox`(상자 열기와 닫기), `ShopTerminal`(구매 창 열기), `DeliveryBox`(상자 풀기) |
 
 - v0.4에서 `IGrabbable`을 지웠다. 손 동작이 왼쪽 클릭 기본으로 바뀌면서, 놓여 있는 물건을 드는 일은 `Item`을 직접 보고 처리하면 충분해졌다. 보울 더미, 봉투 더미도 왼쪽 클릭으로 1개씩 꺼내므로 `PieceDispenser`가 맡는다. 예전 `Dispenser`도 지웠다.
 - 새 물건을 만들고 낱개를 채우는 일은 상태가 없는 정적 도우미 `ItemFactory.Create`가 맡는다 (`PieceDispenser`, `CardboardBox`가 쓴다).
@@ -112,14 +113,15 @@
 - 그리드 끄고 켜기. `FixtureCarrier.gridOn`을 G(`GridToggle`)로 바꾼다. 끄면 `cellSize` 대신 0을 넘겨 `TryGetGridPose`, `TryGetWallPose`가 칸에 맞추지 않고, 그리드 선도 숨긴다.
 - `PlacementPreview`는 대상 루트 아래 렌더러를 복제하므로, 자식으로 옮겨 둔 올려진 것까지 함께 보여 준다. 숨김(`forceRenderingOff`)은 복제할 때 무시한다.
 - `PlacementGrid`(플레이어)가 가구를 드는 동안 시선이 닿은 바닥 주변에 그리드 선을 보여 준다. 선 위치는 놓는 칸과 같은 기준이다.
-- 가벽, 문, 새로 산 기구 꺼내기(별도 건설 모드 키)는 아직 없다.
+- 가벽, 문(별도 건설 모드 키)은 아직 없다. 새로 산 기구는 택배 상자를 풀어 든다(5-4).
 
 ## 5-3. 인테리어
 
 GDD 7장 "인테리어"의 구조다. 새 인터페이스는 만들지 않고, 기존 `Movable`과 `PlaceSurface`를 넓힌다.
 
 - 구현함. 면 종류, 벽 장식, 깔개, 바닥 장식과 올려놓기 장식(기존 종류 그대로), 바닥재와 벽지 봉투. 메인 씬 "가게/인테리어 시험" 아래 임시 상자 4개와 봉투 2개로 시험한다.
-- 아직 없음. `ShopItemData`, PC 구매와 꺼내기, 가벽.
+- PC 구매와 택배는 5-4에 있다.
+- 아직 없음. 가벽.
 
 **놓는 방식과 `MoveKind`**
 
@@ -144,7 +146,7 @@ GDD 7장 "인테리어"의 구조다. 새 인터페이스는 만들지 않고, �
 
 | 이름 | 담는 값 |
 |---|---|
-| `ShopItemData` | PC 구매 목록 한 줄. 이름, 아이콘, 가격, 해금 레벨, 분류(기구, 벽 장식, 바닥 장식, 깔개, 올려놓기 장식, 바닥재, 벽지), 꺼낼 때 만들 프리팹 또는 칠할 `FinishData` |
+| `ShopItemData` | PC 구매 목록 한 줄. 5-4에 정리했다 |
 | `FinishData` | 바닥재나 벽지 한 종류. 이름, 머티리얼, 어느 면에 바르는지(`FinishTarget` 바닥, 벽). 구현함 (`Assets/02. Data/Interior/FD_*`) |
 
 - 조리 기구도 같은 `ShopItemData`로 판다. 기구와 인테리어는 분류만 다르다.
@@ -171,6 +173,37 @@ GDD 7장 "인테리어"의 구조다. 새 인터페이스는 만들지 않고, �
 
 ---
 
+## 5-4. PC 구매와 택배
+
+GDD 7장 "PC 구매와 택배"의 구조다. 새 인터페이스는 만들지 않는다.
+
+**`ShopItemData` (SO, `Dosirak.Data`)**
+
+| 값 | 뜻 |
+|---|---|
+| `displayName`, `icon`(Texture2D), `price`, `unlockLevel` | 이름, 아이콘, 가격, 해금 레벨(아직 쓰지 않음) |
+| `category` | `ShopCategory`. 기구, 인테리어, 바닥재와 벽지, 재료. 구매 창의 탭이다 |
+| `fixturePrefab` | 기구와 장식. 상자를 풀면 만들 `Movable` 프리팹 |
+| `bagBox`, `bagPrefab`, `bagKind`, `fillKind`, `piecePrefab` | 봉지로 파는 것. `bagBox`는 담을 상자 프리팹이고, 나머지는 `ItemFactory.Create`에 그대로 넘겨 봉지를 만든다. 한 상자에 `bagsPerBox`(4)봉지 |
+
+- 둘 중 하나만 채운다. `fixturePrefab`이 있으면 기구 상자, 없으면 봉지 상자다.
+- 상품 에셋은 `Assets/02. Data/Shop/`, 아이콘은 `Assets/05. Art/Icons/T_Icon_*`에 둔다. 아이콘은 프리팹을 카메라로 찍어 만든다.
+
+**런타임 (`Dosirak.Shop`)**
+- `Wallet`(씬에 하나). 돈(`startMoney` 인스펙터 값에서 시작), `TrySpend`, 바뀌면 알리는 이벤트. 메인 씬 HUD가 오른쪽 위에 보여 준다.
+- `ShopTerminal`(PC). `IInteractable`. E를 누르면 `ShopWindow`를 연다.
+- `ShopWindow`(uGUI 캔버스). 탭, 상품 줄(아이콘, 이름, 가격, 구매 버튼), 지금 돈, 닫기 버튼. 열면 커서를 풀고(`PlayerController.SetCursorLocked`) 플레이어 입력은 커서가 풀린 동안처럼 멈춘다. `CloseMenu` 액션(Esc)이나 닫기 버튼으로 닫는다. 구매는 `Wallet.TrySpend`가 되면 `DeliveryZone.Order`에 넘긴다.
+- `DeliveryZone`(뒷마당). 주문을 줄에 넣고 `deliverySeconds` 뒤에 빈 칸(`slots` 자리 목록)에 상자를 만든다. 빈 칸이 없으면 날 때까지 기다린다. 칸은 그 자리에 다른 충돌체가 없으면 빈 것으로 본다.
+- 봉지 상자는 기존 `CardboardBox`로 만든 프리팹이다. 봉지 모양에 따라 두 가지다. 납작한 봉지(재료)는 `P_DeliveryBox_Flat`(2줄 2층), 롤이 서 있는 봉투(바닥재와 벽지)는 `P_DeliveryBox_Tall`(4줄 1층). `CardboardBox.Init`으로 내용물(`ShopItemData`의 봉지 값과 개수)을 받아 `Start`에서 채운다. `Movable`(`Pack`)이라 오른쪽 클릭으로 통째로 든다.
+- 기구 상자는 `DeliveryBox`(`P_DeliveryBox_Fixture`)다. 상품 크기에 맞춰 상자 크기를 바꾼다. `IInteractable`의 `Use`는 아무것도 하지 않고, `PlayerInteractor`가 E 입력에서 `DeliveryBox`를 보면 `Unpack`(상자를 없애고 그 자리에 기구를 만듦)한 기구를 `FixtureCarrier.PickUp`에 넘긴다. 취소하면 `FixtureCarrier`가 원래 자리, 곧 상자가 있던 자리에 놓는다.
+- 상자의 아이콘은 윗면과 옆면에 붙인 Quad(Unlit)에 `icon`을 넣어 보인다.
+
+**놓을 수 없는 자리 표시**
+- `PlaceSurface`의 `TryGetPose`, `TryGetGridPose`, `TryGetWallPose`는 겹쳐서 놓지 못할 때도 마지막으로 계산한 자리를 `pose`에 넣어 돌려준다. 면을 못 찾았거나 면보다 커서 자리를 계산하지 못했으면 `pose`는 기본값이다.
+- `FixtureCarrier.Tick`은 놓지 못해도 자리가 계산됐으면 `PlacementPreview.Show(target, pose, blocked: true)`로 빨간 미리보기를 보인다. 색은 `PlacementPreview.blockedColor` 인스펙터 값이다.
+
+---
+
 ## 6. 입력 액션 [PoC]
 
 | 액션 | 현재 키 | 행동 |
@@ -179,7 +212,7 @@ GDD 7장 "인테리어"의 구조다. 새 인터페이스는 만들지 않고, �
 | Look | 마우스 이동 | 시선 |
 | Hand | 마우스 왼쪽 | 기본 손 동작. 꺼내기, 넣기, 들기, 내려놓기, 담기, 건네기 |
 | Whole | 마우스 오른쪽 | 낱개를 꺼낼 수 있는 용기를 통째로 들고 내려놓기, 전부 옮기기. 낱개를 꺼낸 봉지에 다시 넣기. 디스펜서, 종이 박스, 주걱 홈(`Pack`) 통째로 들고 내려놓기 |
-| Use | E | 기구 조작. 튀김기 바구니 내리기와 올리기, 박스 열기와 닫기 |
+| Use | E | 기구 조작. 튀김기 바구니 내리기와 올리기, 박스 열기와 닫기, PC 구매 창 열기, 택배 상자 풀기 |
 | Carry | F (길게 누르기, Hold) | 가구와 조리 기구 들기. 들고 있을 때 짧게 누르면 취소(오른쪽 클릭으로도 취소) |
 | Rotate | R | 가구, 깔개, 조리 기구를 든 동안 짧게 누르면 45도 돌리기, 0.2초 넘게 누르고 있으면 마우스 좌우로 제자리에서 자유롭게 돌리기 |
 | GridToggle | G | 가구, 깔개, 벽 장식을 든 동안 그리드 끄고 켜기 |
@@ -187,6 +220,7 @@ GDD 7장 "인테리어"의 구조다. 새 인터페이스는 만들지 않고, �
 | Jump | Space | 점프. 앉은 동안에는 하지 않는다 |
 | Crouch | 왼쪽 Ctrl (누르는 동안) | 앉기. 머리 위가 막혀 있으면 키를 떼도 일어서지 않는다 |
 | ToggleCursor | Tab | 마우스 커서 잠금과 해제 |
+| CloseMenu | Esc | 구매 창 닫기 |
 
 - 키 배치는 PoC를 직접 해 보며 바꾼다. 자세한 규칙은 GDD 3절 "손 동작" 표를 따른다.
 - 화면 안내 문구의 키 이름은 액션 바인딩에서 읽어 온다. 키를 바꾸면 안내도 같이 바뀐다.

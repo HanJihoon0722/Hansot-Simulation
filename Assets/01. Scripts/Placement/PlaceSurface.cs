@@ -78,6 +78,7 @@ namespace Dosirak.Placement
         // 시선이 가리키는 곳에 물건을 놓을 자리. 미리보기와 실제 내려놓기가 모두 이 결과를 쓴다.
         // 시선이 면에 닿은 점이 물건 바닥 중심이 된다. 면 끝에서는 물건이 면 밖으로 걸쳐도 된다.
         // 벽이나 다른 물건과 겹치면 옆으로 밀어 딱 붙인다. 밀린 바닥 중심이 면 밖이면 놓지 못한다.
+        // 이 파일의 TryGet들은 겹쳐서 놓지 못할 때도 마지막 자리를 pose에 넣는다(빨간 미리보기용). 자리를 계산하지 못했으면 pose는 기본값이다.
         // itemBox는 물건 루트 기준 충돌 상자다. pose는 물건 루트가 놓일 위치와 회전이다.
         public bool TryGetPose(Ray ray, float maxDistance, Bounds itemBox, out Pose pose) =>
             TryGetPose(ray, maxDistance, itemBox, Quaternion.LookRotation(transform.forward, transform.up),
@@ -102,10 +103,9 @@ namespace Dosirak.Placement
 
             var position = point - rotation * pivot;
 
-            if (!PushOut(ref position, rotation, itemBox, Physics.DefaultRaycastLayers, t.up, Vector3.up, false)) return false;
-            if (!IsOnTop(position + rotation * pivot, top)) return false;
+            var pushed = PushOut(ref position, rotation, itemBox, Physics.DefaultRaycastLayers, t.up, Vector3.up, false);
             pose = new Pose(position, rotation);
-            return true;
+            return pushed && IsOnTop(position + rotation * pivot, top);
         }
 
         // 가구를 놓을 자리. 시선이 닿은 점 근처에서, 가구 바닥 윤곽의 모서리를 TopCorner 기준 cell 칸에 맞춘다. cell이 0이면 칸에 맞추지 않는다.
@@ -143,11 +143,9 @@ namespace Dosirak.Placement
 
             // 벽이나 다른 기구에 겹치면 밀어 붙인다. 밀린 방향은 칸에 다시 맞추지 않고 딱 붙은 자리를 쓴다.
             // 폭이 10cm 단위가 아닌 기구도 벽에 틈 없이 붙고, 밀리지 않은 방향은 칸에 맞은 채로 남는다.
-            if (!PushOut(ref position, rotation, itemBox, ~0, up, Vector3.up, rugsOnly)) return false;
-            if (Overlaps(position, rotation, itemBox, ~0, Vector3.up, rugsOnly)) return false;
-
+            var pushed = PushOut(ref position, rotation, itemBox, ~0, up, Vector3.up, rugsOnly);
             pose = new Pose(position, rotation);
-            return true;
+            return pushed && !Overlaps(position, rotation, itemBox, ~0, Vector3.up, rugsOnly);
         }
 
         // 시선이 닿은 벽 옆면. normal은 레이캐스트가 맞은 면의 법선이다. 윗면이나 아랫면이면 false.
@@ -194,14 +192,12 @@ namespace Dosirak.Placement
             var back = new Vector3(itemBox.center.x, itemBox.center.y, itemBox.min.z);
             var position = face.Corner + face.U * (minU + halfU) + face.V * (minV + halfV) - rotation * back;
 
-            if (!PushOut(ref position, rotation, itemBox, ~0, face.Normal, Vector3.forward, false)) return false;
-            if (Overlaps(position, rotation, itemBox, ~0, Vector3.forward, false)) return false;
+            var pushed = PushOut(ref position, rotation, itemBox, ~0, face.Normal, Vector3.forward, false);
+            pose = new Pose(position, rotation);
+            if (!pushed || Overlaps(position, rotation, itemBox, ~0, Vector3.forward, false)) return false;
             // 밀려서 벽 끝(문, 창구 자리) 밖으로 나가면 놓지 못한다.
             var u = Vector3.Dot(position + rotation * back - face.Corner, face.U);
-            if (u < halfU - overlapMargin || u > face.Width - halfU + overlapMargin) return false;
-
-            pose = new Pose(position, rotation);
-            return true;
+            return u >= halfU - overlapMargin && u <= face.Width - halfU + overlapMargin;
         }
 
         // 다른 충돌체와 겹치면 면을 따라 옆으로 밀어 딱 붙인다. 풀 수 없으면 false.

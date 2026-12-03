@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a4ccefa51c86d245b67f93e10568a38, type: 3}
+  m_Name: SI_Rug
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Data.ShopItemData
+  displayName: "\uB7EC\uADF8 (\uC2DC\uD5D8)"
+  icon: {fileID: 2800000, guid: b33c515bde5326d4ebad1b9ac0bfac06, type: 3}
+  price: 40000
+  unlockLevel: 0
+  category: 1
+  fixturePrefab: {fileID: 1275414263354083191, guid: 886bf9009603f3f4d924ac983d91024f, type: 3}
+  bagBox: {fileID: 0}
+  bagPrefab: {fileID: 0}
+  bagKind: {fileID: 0}
+  fillKind: {fileID: 0}
+  piecePrefab: {fileID: 0}
+  bagsPerBox: 4

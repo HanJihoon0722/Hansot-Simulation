@@ -6,6 +6,7 @@ using Dosirak.Data;
 using Dosirak.Interaction;
 using Dosirak.Orders;
 using Dosirak.Placement;
+using Dosirak.Shop;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -121,22 +122,32 @@ namespace Dosirak.Player
 
             var handAction = PlanPaint(ray, out var handLabel) ?? PlanHand(look, out handLabel);
             var wholeAction = PlanWhole(look, out var wholeLabel);
-            var useLabel = look.Interactable != null ? look.Interactable.UseLabel : "";
+            var useAction = PlanUse(look, out var useLabel);
             var movable = PlanCarry(look);
 
             promptParts.Clear();
             if (handAction != null) promptParts.Add($"[{hand.GetBindingDisplayString()}] {handLabel}");
             if (wholeAction != null) promptParts.Add($"[{whole.GetBindingDisplayString()}] {wholeLabel}");
-            if (useLabel.Length > 0) promptParts.Add($"[{use.GetBindingDisplayString()}] {useLabel}");
+            if (useAction != null) promptParts.Add($"[{use.GetBindingDisplayString()}] {useLabel}");
             if (movable != null) promptParts.Add($"[{carry.GetBindingDisplayString(InputBinding.DisplayStringOptions.DontIncludeInteractions)} 길게] 옮기기");
             Prompt = string.Join("    ", promptParts);
 
             if (hand.WasPressedThisFrame() && handAction != null) handAction();
             else if (whole.WasPressedThisFrame() && wholeAction != null) wholeAction();
-            else if (use.WasPressedThisFrame() && useLabel.Length > 0) look.Interactable.Use();
+            else if (use.WasPressedThisFrame() && useAction != null) useAction();
             else if (carry.WasPerformedThisFrame() && movable != null) carrier.PickUp(movable);
             else return false;
             return true;
+        }
+
+        // E. 기구 조작. 택배 상자는 풀면서 나온 기구를 곧바로 들어 배치 상태가 되므로 손이 비어 있어야 한다.
+        private Action PlanUse(Look look, out string label)
+        {
+            label = look.Interactable != null ? look.Interactable.UseLabel : "";
+            if (label.Length == 0) return null;
+            if (look.Interactable is DeliveryBox box)
+                return HeldWhole == null && heldPieces.Count == 0 ? () => carrier.PickUp(box.Unpack()) : null;
+            return look.Interactable.Use;
         }
 
         // F 길게 누르기. 손이 비어 있고 가구나 조리 기구를 보고 있으면 그 기구를 든다. 통째로 드는 것(Pack)은 오른쪽 클릭이 맡는다.

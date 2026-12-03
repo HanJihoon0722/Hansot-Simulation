@@ -157,7 +157,9 @@ namespace Dosirak.Player
             lastValid = canPlace;
             if (!canPlace)
             {
-                preview.Hide();
+                // 자리는 계산됐지만 겹쳐서 놓지 못하면 빨간 미리보기로 알려 준다.
+                if (HasPose(pose)) preview.Show(carried.transform, pose, true);
+                else preview.Hide();
                 return false;
             }
             if (place)
@@ -168,6 +170,10 @@ namespace Dosirak.Player
             preview.Show(carried.transform, pose);
             return true;
         }
+
+        // 기본값 Pose는 회전 네 값이 모두 0이다. 계산된 자리의 회전은 단위 쿼터니언이라 0이 될 수 없다.
+        private static bool HasPose(Pose pose) =>
+            pose.rotation.x != 0f || pose.rotation.y != 0f || pose.rotation.z != 0f || pose.rotation.w != 0f;
 
         // 가구를 놓을 바닥이나 벽 장식을 붙일 벽을 찾는다. 시선은 다른 기구와 물건을 통과하고, 그 밖의 것에서 멈춘다.
         // 옆 기구나 벽 장식을 가리켜도 그 뒤의 바닥이나 벽에 대고 밀어 붙일 수 있게 하기 위해서다.

@@ -28,6 +28,16 @@ namespace Dosirak.Cooking
         public bool IsOpen { get; private set; }
         public string UseLabel => IsOpen ? "상자 닫기" : "상자 열기";
 
+        // 택배로 온 상자의 내용물을 정한다. Start보다 먼저 부른다.
+        public void Init(Item bag, ItemData bagData, ItemData fill, Item piece, int count)
+        {
+            bagPrefab = bag;
+            bagKind = bagData;
+            fillKind = fill;
+            piecePrefab = piece;
+            startCount = count;
+        }
+
         // Item.Awake가 끝난 뒤에 채워야 해서 Start에서 처리한다.
         private void Start()
         {
