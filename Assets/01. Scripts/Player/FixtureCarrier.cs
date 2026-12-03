@@ -157,8 +157,10 @@ namespace Dosirak.Player
             lastValid = canPlace;
             if (!canPlace)
             {
-                // 자리는 계산됐지만 겹쳐서 놓지 못하면 빨간 미리보기로 알려 준다.
+                // 자리는 계산됐지만 겹쳐서 놓지 못하면 그 자리에 빨간 미리보기로 알려 준다.
+                // 가구, 깔개, 벽 장식은 손에 보이지 않으므로, 놓을 면을 못 찾아도(허공 등) 시선 끝에 빨갛게 보여 들고 있다는 것을 알린다.
                 if (HasPose(pose)) preview.Show(carried.transform, pose, true);
+                else if (carried.UsesGrid) preview.Show(carried.transform, AimPose(ray, reach), true);
                 else preview.Hide();
                 return false;
             }
@@ -169,6 +171,30 @@ namespace Dosirak.Player
             }
             preview.Show(carried.transform, pose);
             return true;
+        }
+
+        // 놓을 면이 없을 때 빨간 미리보기를 보일 자리. 시선이 발밑 높이 평면에 닿으면(reach 안) 그곳, 아니면 시선 끝 아래 발밑 높이에 둔다.
+        // 벽 장식은 시선 끝에 띄워 플레이어 쪽을 보게 한다.
+        private Pose AimPose(Ray ray, float reach)
+        {
+            var box = carried.LocalBox;
+            var flat = Vector3.ProjectOnPlane(ray.direction, Vector3.up);
+            if (flat.sqrMagnitude < 0.0001f) flat = transform.forward;
+            if (carried.Kind == MoveKind.Wall)
+            {
+                var facing = Quaternion.LookRotation(-flat.normalized, Vector3.up);
+                return new Pose(ray.GetPoint(reach) - facing * box.center, facing);
+            }
+            var feet = transform.position.y;
+            var point = ray.GetPoint(reach);
+            if (ray.direction.y < 0f)
+            {
+                var distance = (ray.origin.y - feet) / -ray.direction.y;
+                if (distance < reach) point = ray.GetPoint(distance);
+            }
+            point.y = feet;
+            var rotation = Quaternion.Euler(0f, yaw, 0f);
+            return new Pose(point - rotation * new Vector3(box.center.x, box.min.y, box.center.z), rotation);
         }
 
         // 기본값 Pose는 회전 네 값이 모두 0이다. 계산된 자리의 회전은 단위 쿼터니언이라 0이 될 수 없다.
