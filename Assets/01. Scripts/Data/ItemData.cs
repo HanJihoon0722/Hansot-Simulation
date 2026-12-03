@@ -17,6 +17,8 @@ namespace Dosirak.Data
         [SerializeField] private CookProfileData cookProfile;
         [SerializeField] private ItemData slicedResult;
         [SerializeField] private int perBag = 1;
+        [Tooltip("바닥재와 벽지 낱개만. 들고 바닥이나 벽에 쓰면 이 재질로 바뀐다.")]
+        [SerializeField] private FinishData finish;
 
         public string DisplayName => displayName;
         public Mesh Mesh => mesh;
@@ -30,5 +32,6 @@ namespace Dosirak.Data
         public ItemData SlicedResult => slicedResult;
         // 1봉지에 든 개수. 튀김 바구니와 워머 트레이의 최대량도 이 값이다.
         public int PerBag => Mathf.Max(1, perBag);
+        public FinishData Finish => finish;
     }
 }

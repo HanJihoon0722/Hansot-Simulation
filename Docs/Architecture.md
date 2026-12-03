@@ -1,6 +1,6 @@
 # 코드 구조 (Architecture)
 
-> 상태: v0.8. 면 종류(`SurfaceKind`), 벽 장식(`Wall`)과 깔개(`Rug`) 배치, 달리기와 점프와 앉기, 조준점 HUD(`PlayerHud`)를 추가했다.
+> 상태: v0.9. 바닥재와 벽지(`FinishData`, `FinishSurface`, `FinishPainter`, `ItemData.finish`)를 추가했다. 바닥재와 벽지는 봉지와 같은 낱개로 다룬다.
 > 새 인터페이스나 SO 종류를 추가할 때는 이 문서를 먼저 고치고 사용자에게 알린다.
 
 ---
@@ -118,8 +118,8 @@
 
 GDD 7장 "인테리어"의 구조다. 새 인터페이스는 만들지 않고, 기존 `Movable`과 `PlaceSurface`를 넓힌다.
 
-- 구현함. 면 종류, 벽 장식, 깔개, 바닥 장식과 올려놓기 장식(기존 종류 그대로). 메인 씬 "가게/인테리어 시험" 아래 임시 상자 4개로 시험한다.
-- 아직 없음. `ShopItemData`, `FinishData`, `FinishSurface`(바닥재와 벽지), PC 구매와 꺼내기.
+- 구현함. 면 종류, 벽 장식, 깔개, 바닥 장식과 올려놓기 장식(기존 종류 그대로), 바닥재와 벽지 봉투. 메인 씬 "가게/인테리어 시험" 아래 임시 상자 4개와 봉투 2개로 시험한다.
+- 아직 없음. `ShopItemData`, PC 구매와 꺼내기, 가벽.
 
 **놓는 방식과 `MoveKind`**
 
@@ -145,15 +145,29 @@ GDD 7장 "인테리어"의 구조다. 새 인터페이스는 만들지 않고, �
 | 이름 | 담는 값 |
 |---|---|
 | `ShopItemData` | PC 구매 목록 한 줄. 이름, 아이콘, 가격, 해금 레벨, 분류(기구, 벽 장식, 바닥 장식, 깔개, 올려놓기 장식, 바닥재, 벽지), 꺼낼 때 만들 프리팹 또는 칠할 `FinishData` |
-| `FinishData` | 바닥재나 벽지 한 종류. 머티리얼, 어느 면에 칠하는지(바닥, 벽) |
+| `FinishData` | 바닥재나 벽지 한 종류. 이름, 머티리얼, 어느 면에 바르는지(`FinishTarget` 바닥, 벽). 구현함 (`Assets/02. Data/Interior/FD_*`) |
 
 - 조리 기구도 같은 `ShopItemData`로 판다. 기구와 인테리어는 분류만 다르다.
 - 단체 주문 보상 피규어는 가격 없이 보상으로 지급되는 `ShopItemData`다.
 
 **바닥재와 벽지**
 
-- 칠할 수 있는 면에 `FinishSurface`(MonoBehaviour)를 붙인다. 면 종류(바닥, 벽)와 같이 바뀌는 렌더러 묶음을 가진다.
-- 칠하면 그 묶음의 머티리얼을 `FinishData.material`로 바꾼다. 칠하는 단위(방, 벽 한 면, 칸)는 GDD에서 [미정]이다.
+- 바르는 단위는 벽 한쪽 면 전체, 또는 바닥 전체다(GDD 7장).
+- 바를 수 있는 바닥과 벽 상자에 `FinishSurface`(MonoBehaviour)를 붙인다. `FinishTarget`(바닥, 벽)을 가진다.
+  - 메시는 면마다 머티리얼 슬롯이 나뉜 상자 `SM_Shell_FaceCube`(`Assets/05. Art/Models/Shell/`)다. 슬롯 순서는 +X, -X, +Y, -Y, +Z, -Z이고, 바르면 그 면의 슬롯만 `FinishData.Material`로 바꾼다.
+  - 바닥은 윗면만, 벽은 옆면(앞뒤좌우)만 바른다. 벽의 바깥 면도 바를 수 있다.
+- 한 면은 같은 종류의 `FinishSurface` 면 중 법선이 같고 같은 평면(오차 `planeTolerance`)에 있는 면을 모두 모은 것이다. 문과 창구로 나뉜 벽 조각도 한 면이 된다. 나중에 가벽도 `FinishSurface`를 붙이면 따로 손대지 않아도 바를 수 있는 면이 된다.
+- 바닥재와 벽지는 재료 봉지와 같은 구조다. 롤 하나가 낱개 `Item`이고, 봉투는 `Item`과 `PieceContainer`(`takeByHand`)다. 봉투 프리팹은 `P_FinishBag`이다.
+  - 낱개의 `ItemData.finish`에 바를 `FinishData`를 넣는다. 이 칸이 있는 낱개만 바를 수 있다. 1봉지 개수(`perBag`)가 봉투에 든 개수다(지금 4개).
+  - 꺼내기, 손에 최대 3개 들기, 다시 넣기, 봉투째 들기와 내려놓기는 다른 봉지와 같다.
+  - 씬에 미리 놓아 둔 봉투는 `PieceContainer.fillPiece`로 시작할 때 채운다. PC 구매로 꺼낼 때는 `ItemFactory.Create`로 채운다.
+- `PlayerInteractor.PlanPaint`가 왼쪽 클릭의 다른 동작보다 먼저 바르기를 본다. 손에 든 낱개(없으면 든 봉투의 맨 위 낱개)에 `finish`가 있고 `FinishPainter.Preview`가 바를 수 있다고 하면, 그 낱개 하나를 없애고 바른다.
+  - 이미 같은 재질인 면을 보면 바르기가 잡히지 않으므로, 원래 왼쪽 클릭 동작(내려놓기 등)을 한다.
+  - 다 쓴 봉투는 다른 봉지처럼 빈 채로 남는다.
+- `FinishPainter`(플레이어)가 면 찾기, 미리보기, 피드백을 맡는다.
+  - 미리보기. 바를 면마다 얇은 판(Unity 기본 Quad)을 면에서 `drawOffset`만큼 띄워 새 재질(`PlacementPreview.MakeTransparent`)로 보여 준다. 투명도가 `previewAlphaMin`과 `previewAlpha` 사이를 `pulseSeconds` 주기로 오가며 깜빡여, 지금 어느 면을 겨누는지 알려 준다. 이미 같은 재질이면 보여 주지 않고 바르지도 않는다.
+  - 피드백. 바른 면 위에 흰 판을 `flashSeconds` 동안 띄웠다가 흐리게 사라지게 한다.
+  - 판은 충돌체가 없어 시선 레이캐스트를 막지 않는다.
 
 ---
 

@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using Dosirak.Cooking;
+using Dosirak.Data;
 using Dosirak.Interaction;
 using Dosirak.Orders;
 using Dosirak.Placement;
@@ -19,6 +20,7 @@ namespace Dosirak.Player
         [SerializeField] private float reach = 2.5f;
         [SerializeField] private PlacementPreview preview;
         [SerializeField] private FixtureCarrier carrier;
+        [SerializeField] private FinishPainter painter;
         [SerializeField] private int maxPieces = 3;
         [SerializeField] private float pieceSpacing = 0.08f;
         // R을 짧게 눌렀을 때 돌리는 단위 각도.
@@ -117,7 +119,7 @@ namespace Dosirak.Player
                 look.CanPlace = surface.TryGetPose(ray, reach, toPlace.LocalBox, out look.PlacePose);
             placePose = look.PlacePose;
 
-            var handAction = PlanHand(look, out var handLabel);
+            var handAction = PlanPaint(ray, out var handLabel) ?? PlanHand(look, out handLabel);
             var wholeAction = PlanWhole(look, out var wholeLabel);
             var useLabel = look.Interactable != null ? look.Interactable.UseLabel : "";
             var movable = PlanCarry(look);
@@ -217,6 +219,28 @@ namespace Dosirak.Player
             }
             // 누르고 있는 동안은 시선을 멈춘다. 짧게 누를 때도 그 사이 시선이 흔들리지 않는다.
             controller.LookLocked = rotating;
+        }
+
+        // 왼쪽 클릭. 바닥재나 벽지 낱개(또는 그것이 든 봉지)를 들고 바를 수 있는 면을 보면 하나를 써서 바로 바른다.
+        // 다른 왼쪽 클릭 동작보다 먼저다. 이미 같은 재질인 면이면 바르지 않고 원래 동작(내려놓기 등)을 한다.
+        private Action PlanPaint(Ray ray, out string label)
+        {
+            label = "";
+            if (painter == null) return null;
+            var container = heldPieces.Count == 0 && HeldWhole != null ? HeldWhole.GetComponent<PieceContainer>() : null;
+            var next = heldPieces.Count > 0 ? heldPieces[heldPieces.Count - 1] : container != null ? container.Last : null;
+            var finish = next != null ? next.Data.Finish : null;
+            if (finish == null || !painter.Preview(ray, reach, finish)) return null;
+
+            var verb = finish.Target == FinishTarget.Floor ? "바닥재 깔기" : "벽지 바르기";
+            label = $"{verb} (남은 {(container != null ? container.Count : heldPieces.Count)}개)";
+            return () =>
+            {
+                painter.Apply(finish);
+                if (container != null) container.TakeOne(HeldWhole);
+                else RemoveLastPiece();
+                Destroy(next.gameObject);
+            };
         }
 
         // 왼쪽 클릭. 꺼내기, 넣기, 들기, 내려놓기, 담기, 되돌리기.

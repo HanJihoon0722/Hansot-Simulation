@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fe1739b272232248891878cabe067f3, type: 3}
+  m_Name: ID_Roll_Wallpaper_Mint
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Data.ItemData
+  displayName: "\uBBFC\uD2B8 \uBCBD\uC9C0"
+  mesh: {fileID: 10203, guid: 0000000000000000e000000000000000, type: 0}
+  scale: {x: 0.07, y: 0.12, z: 0.07}
+  color: {r: 0.56, g: 0.8, b: 0.7, a: 1}
+  usesTemperature: 0
+  startsHot: 0
+  holdSeconds: 60
+  coolPerSecond: 0.05
+  cookProfile: {fileID: 0}
+  slicedResult: {fileID: 0}
+  perBag: 4
+  finish: {fileID: 11400000, guid: 41fdd0d668107ff4aa7c1da7d4d8ca63, type: 2}

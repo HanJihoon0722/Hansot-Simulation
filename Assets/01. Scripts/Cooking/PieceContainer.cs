@@ -21,6 +21,8 @@ namespace Dosirak.Cooking
         [SerializeField] private int columns = 4;
         [SerializeField] private float spacing = 0.07f;
         [SerializeField] private float baseHeight = 0.04f;
+        [Tooltip("씬에 미리 놓아 둔 봉지만. 시작할 때 이 프리팹으로 fixedKind를 1봉지 개수만큼 채운다.")]
+        [SerializeField] private Item fillPiece;
 
         private readonly List<Item> pieces = new List<Item>();
         private bool keepWarm;
@@ -35,6 +37,17 @@ namespace Dosirak.Cooking
         public int Capacity => capacity > 0 ? capacity : Kind != null ? Kind.PerBag : 0;
 
         public ItemData NextKind => Last != null ? Last.Data : null;
+
+        private void Start()
+        {
+            if (fillPiece == null || fixedKind == null || pieces.Count > 0) return;
+            for (var i = 0; i < fixedKind.PerBag; i++)
+            {
+                var piece = Instantiate(fillPiece);
+                piece.Init(fixedKind);
+                Receive(piece);
+            }
+        }
 
         public bool AcceptsKind(ItemData kind)
         {

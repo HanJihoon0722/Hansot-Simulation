@@ -65,7 +65,7 @@ namespace Dosirak.Player
                 var ghostMaterials = new Material[sourceMaterials.Length];
                 for (var i = 0; i < sourceMaterials.Length; i++)
                 {
-                    ghostMaterials[i] = Transparent(sourceMaterials[i]);
+                    ghostMaterials[i] = MakeTransparent(sourceMaterials[i], alpha);
                     materials.Add(ghostMaterials[i]);
                 }
                 ghost.sharedMaterials = ghostMaterials;
@@ -75,7 +75,8 @@ namespace Dosirak.Player
         }
 
         // URP Lit 재질을 복제해 투명(알파 블렌드)으로 바꾸고 알파만 낮춘다. 색과 텍스처는 그대로다.
-        private Material Transparent(Material original)
+        // 바닥재와 벽지 미리보기(FinishPainter)도 쓴다.
+        public static Material MakeTransparent(Material original, float alpha)
         {
             var m = new Material(original);
             m.SetFloat("_Surface", 1f);

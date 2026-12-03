@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fdfaa935502e2f84e8c69367749bb34c, type: 3}
+  m_Name: FD_Floor_WoodBrown
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Data.FinishData
+  displayName: "\uAC08\uC0C9 \uB098\uBB34 \uBC14\uB2E5\uC7AC"
+  material: {fileID: 2100000, guid: 2898d70ab07f2a94785dc8766fd60c5d, type: 2}
+  target: 0
