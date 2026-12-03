@@ -58,7 +58,7 @@ namespace Dosirak.EditorTools
             var wipe = ItemAsset("ID_Wipe", "물티슈", cube, new Vector3(0.07f, 0.01f, 0.10f), new Color(0.94f, 0.94f, 0.92f), false, false);
             var bowlData = ItemAsset("ID_Bowl", "보울", cylinder, new Vector3(0.18f, 0.03f, 0.18f), new Color(0.11f, 0.11f, 0.10f), false, false);
             var bagData = ItemAsset("ID_Bag", "봉투", cube, new Vector3(0.25f, 0.30f, 0.15f), new Color(0.94f, 0.92f, 0.86f), false, false);
-            var rawBagData = ItemAsset("ID_RawBag", "생닭 봉지", cube, new Vector3(0.30f, 0.08f, 0.22f), new Color(0.93f, 0.80f, 0.75f), false, false);
+            var rawBagData = ItemAsset("ID_RawBag", "가라아게 봉지", cube, new Vector3(0.30f, 0.08f, 0.22f), new Color(0.93f, 0.80f, 0.75f), false, false);
             var basketData = ItemAsset("ID_Basket", "튀김 바구니", cube, new Vector3(0.30f, 0.06f, 0.36f), new Color(0.25f, 0.25f, 0.25f), false, false);
             var trayData = ItemAsset("ID_Tray", "워머 트레이", cube, new Vector3(0.24f, 0.03f, 0.36f), SteelColor, false, false);
             var spatulaData = ItemAsset("ID_Spatula", "주걱", cube, new Vector3(0.07f, 0.015f, 0.22f), new Color(0.97f, 0.97f, 0.95f), false, false);

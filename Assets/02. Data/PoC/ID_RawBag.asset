@@ -12,10 +12,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7fe1739b272232248891878cabe067f3, type: 3}
   m_Name: ID_RawBag
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Data.ItemData
-  displayName: "\uC0DD\uB2ED \uBD09\uC9C0"
-  mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
-  scale: {x: 0.3, y: 0.08, z: 0.22}
+  displayName: "\uAC00\uB77C\uC544\uAC8C \uBD09\uC9C0"
+  mesh: {fileID: 1488339262472651917, guid: 8d77d7ceda6909f4db6faccd30d3730d, type: 3}
+  meshVariants: []
+  scale: {x: 1, y: 1, z: 1}
   color: {r: 0.93, g: 0.8, b: 0.75, a: 1}
+  materials:
+  - {fileID: 2100000, guid: 1432c3a2290dc7d458e690a309ffeea2, type: 2}
+  - {fileID: 2100000, guid: 0abc2a1aaf5c19540a6f24f6b3cf9d3f, type: 2}
   usesTemperature: 0
   startsHot: 0
   holdSeconds: 60
@@ -23,3 +27,4 @@ MonoBehaviour:
   cookProfile: {fileID: 0}
   slicedResult: {fileID: 0}
   perBag: 1
+  finish: {fileID: 0}

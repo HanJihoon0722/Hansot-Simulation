@@ -12,6 +12,8 @@ namespace Dosirak.Data
         [SerializeField] private Mesh[] meshVariants;
         [SerializeField] private Vector3 scale = Vector3.one * 0.1f;
         [SerializeField] private Color color = Color.white;
+        [Tooltip("비어 있지 않으면 프리팹 머티리얼 대신 이 머티리얼들을 메시의 서브메시 순서대로 쓰고, 색은 바꾸지 않는다 (투명 창이 있는 봉지 등).")]
+        [SerializeField] private Material[] materials;
         [SerializeField] private bool usesTemperature;
         [SerializeField] private bool startsHot;
         [SerializeField] private float holdSeconds = 60f;
@@ -27,6 +29,7 @@ namespace Dosirak.Data
         public Mesh PickMesh() => meshVariants != null && meshVariants.Length > 0 ? meshVariants[Random.Range(0, meshVariants.Length)] : mesh;
         public Vector3 Scale => scale;
         public Color Color => color;
+        public Material[] Materials => materials;
         public bool UsesTemperature => usesTemperature;
         public bool StartsHot => startsHot;
         public float HoldSeconds => holdSeconds;

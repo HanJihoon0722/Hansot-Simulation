@@ -144,13 +144,14 @@ namespace Dosirak.Cooking
             RefreshLook();
         }
 
-        // 조리하지 않는 물건은 데이터 색, 조리하는 물건은 익힘 단계의 머티리얼(없으면 색)로 보인다.
+        // 조리하지 않는 물건은 데이터 머티리얼(없으면 데이터 색), 조리하는 물건은 익힘 단계의 머티리얼(없으면 색)로 보인다.
         // 단계가 바뀌는 동안만 임시 머티리얼로 두 단계를 섞고, 끝나면 공유 머티리얼로 돌아간다.
         private void RefreshLook()
         {
             if (profile == null)
             {
-                meshRenderer.material.color = data.Color;
+                if (data.Materials != null && data.Materials.Length > 0) meshRenderer.sharedMaterials = data.Materials;
+                else meshRenderer.material.color = data.Color;
                 return;
             }
             var to = profile.MaterialOf(shownDoneness);

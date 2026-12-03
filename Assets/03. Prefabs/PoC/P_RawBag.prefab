@@ -87,11 +87,20 @@ MonoBehaviour:
   acceptsPieces: 0
   goodOnly: 0
   cookableOnly: 0
-  hidePieces: 1
+  hidePieces: 0
   takeByHand: 1
-  columns: 4
-  spacing: 0.07
-  baseHeight: 0.04
+  columns: 2
+  spacing: 0.075
+  baseHeight: 0.008
+  rowSpacing: 0.05
+  perLayer: 6
+  layerHeight: 0.026
+  scatter: 0.015
+  scatterHeight: 0.004
+  randomYaw: 1
+  tilt: 8
+  pieceScale: 0.8
+  fillPiece: {fileID: 0}
 --- !u!1 &7182349416332379335
 GameObject:
   m_ObjectHideFlags: 0

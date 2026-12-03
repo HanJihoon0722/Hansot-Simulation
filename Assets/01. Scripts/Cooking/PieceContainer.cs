@@ -21,11 +21,31 @@ namespace Dosirak.Cooking
         [SerializeField] private int columns = 4;
         [SerializeField] private float spacing = 0.07f;
         [SerializeField] private float baseHeight = 0.04f;
+        [Tooltip("0이면 앞뒤(z) 간격도 spacing과 같다.")]
+        [SerializeField] private float rowSpacing;
+        [Tooltip("0이면 한 층에 모두 깐다. 0보다 크면 한 층에 이 개수씩 깔고 위로 쌓는다 (가라아게 봉지 2층).")]
+        [SerializeField] private int perLayer;
+        [SerializeField] private float layerHeight = 0.04f;
+        [Header("흩어 담기. 모두 0이면 격자에 반듯하게 놓는다")]
+        [Tooltip("격자 자리에서 좌우, 앞뒤로 흩트리는 최대 거리(m).")]
+        [SerializeField] private float scatter;
+        [Tooltip("위아래로 흩트리는 최대 거리(m).")]
+        [SerializeField] private float scatterHeight;
+        [Tooltip("켜져 있으면 낱개마다 방향을 무작위로 돌린다.")]
+        [SerializeField] private bool randomYaw;
+        [Tooltip("낱개를 기울이는 최대 각도(도).")]
+        [SerializeField] private float tilt;
+        [Tooltip("이 용기 안에서만 낱개를 이 배율로 보인다. 꺼내면 원래 크기로 돌아온다 (봉지 안에서 조금 작게).")]
+        [SerializeField] private float pieceScale = 1f;
         [Tooltip("씬에 미리 놓아 둔 봉지만. 시작할 때 이 프리팹으로 fixedKind를 1봉지 개수만큼 채운다.")]
         [SerializeField] private Item fillPiece;
 
         private readonly List<Item> pieces = new List<Item>();
         private bool keepWarm;
+        // 흩트리는 값은 칸 번호로 정해진다. 꺼내고 넣어도 남은 낱개는 제자리에 있다.
+        private int scatterSeed;
+
+        private void Awake() => scatterSeed = Random.Range(0, int.MaxValue / 2);
 
         public IReadOnlyList<Item> Pieces => pieces;
         public bool TakeByHand => takeByHand;
@@ -86,6 +106,7 @@ namespace Dosirak.Cooking
             if (item == null) return null;
             pieces.RemoveAt(pieces.Count - 1);
             item.KeepWarm = false;
+            item.transform.localScale = Vector3.one;
             item.ShowAll();
             return item;
         }
@@ -123,13 +144,33 @@ namespace Dosirak.Cooking
 
         private void Layout()
         {
-            var rows = Mathf.Max(1, Mathf.CeilToInt(pieces.Count / (float)columns));
+            // 층을 나누면 한 층의 칸 배치는 개수와 상관없이 고정이다. 꺼내도 남은 것이 제자리에 있다.
+            var layerSize = perLayer > 0 ? perLayer : Mathf.Max(1, pieces.Count);
+            var rows = Mathf.Max(1, Mathf.CeilToInt(layerSize / (float)columns));
+            var zStep = rowSpacing > 0f ? rowSpacing : spacing;
             for (var i = 0; i < pieces.Count; i++)
             {
-                var x = (i % columns - (columns - 1) / 2f) * spacing;
-                var z = (i / columns - (rows - 1) / 2f) * spacing;
-                pieces[i].PutInto(transform, new Vector3(x, baseHeight, z));
+                var layer = i / layerSize;
+                var j = i % layerSize;
+                var x = (j % columns - (columns - 1) / 2f) * spacing;
+                var z = (j / columns - (rows - 1) / 2f) * zStep;
+                var position = new Vector3(x, baseHeight + layer * layerHeight, z);
+                var rotation = Quaternion.identity;
+                if (scatter > 0f || scatterHeight > 0f || randomYaw || tilt > 0f)
+                {
+                    var rng = new System.Random(scatterSeed + i * 7919);
+                    position += new Vector3(Spread(rng, scatter), Mathf.Abs(Spread(rng, scatterHeight)), Spread(rng, scatter));
+                    var yaw = randomYaw ? (float)rng.NextDouble() * 360f : 0f;
+                    rotation = Quaternion.Euler(Spread(rng, tilt), yaw, Spread(rng, tilt));
+                }
+                pieces[i].PutInto(transform, position);
+                var t = pieces[i].transform;
+                t.localRotation = rotation;
+                t.localScale = Vector3.one * pieceScale;
             }
         }
+
+        // -range에서 range 사이의 값.
+        private static float Spread(System.Random rng, float range) => ((float)rng.NextDouble() * 2f - 1f) * range;
     }
 }
