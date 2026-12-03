@@ -16,6 +16,11 @@ namespace Dosirak.Cooking
         private MeshRenderer meshRenderer;
         private CookProfileData profile;
         private float hotTimer;
+        // 지금 보이는 익힘 단계. 단계가 바뀌면 fromDoneness에서 섞기 시작한다 (blend 0에서 1).
+        private Doneness shownDoneness;
+        private Doneness fromDoneness;
+        private float blend = 1f;
+        private Material blendMaterial;
 
         public ItemData Data => data;
         public float CookSeconds { get; private set; }
@@ -58,7 +63,13 @@ namespace Dosirak.Cooking
             CookSeconds += deltaTime;
             Temperature = 1f;
             hotTimer = 0f;
-            RefreshColor();
+            var now = Doneness;
+            if (now == shownDoneness) return;
+            // 익힘 단계가 바뀌는 순간에만 겉모습을 바꾼다. 서서히 바꾸면 언제 익었는지 눈으로 알 수 없다.
+            fromDoneness = shownDoneness;
+            shownDoneness = now;
+            blend = 0f;
+            RefreshLook();
         }
 
         public void Hold(Transform holdPoint)
@@ -102,6 +113,11 @@ namespace Dosirak.Cooking
 
         private void Update()
         {
+            if (blend < 1f)
+            {
+                blend = profile.BlendSeconds > 0f ? Mathf.Min(1f, blend + Time.deltaTime / profile.BlendSeconds) : 1f;
+                RefreshLook();
+            }
             if (data == null || !data.UsesTemperature || Temperature <= 0f) return;
             if (KeepWarm)
             {
@@ -117,17 +133,51 @@ namespace Dosirak.Cooking
         {
             data = itemData;
             name = itemData.DisplayName;
-            meshFilter.sharedMesh = itemData.Mesh;
+            var mesh = itemData.PickMesh();
+            meshFilter.sharedMesh = mesh;
             visual.localScale = itemData.Scale;
-            var bounds = itemData.Mesh.bounds;
+            var bounds = mesh.bounds;
             box.center = Vector3.Scale(bounds.center, itemData.Scale);
             box.size = Vector3.Scale(bounds.size, itemData.Scale);
-            RefreshColor();
+            shownDoneness = Doneness;
+            blend = 1f;
+            RefreshLook();
         }
 
-        private void RefreshColor()
+        // 조리하지 않는 물건은 데이터 색, 조리하는 물건은 익힘 단계의 머티리얼(없으면 색)로 보인다.
+        // 단계가 바뀌는 동안만 임시 머티리얼로 두 단계를 섞고, 끝나면 공유 머티리얼로 돌아간다.
+        private void RefreshLook()
         {
-            meshRenderer.material.color = profile != null ? profile.ColorAt(CookSeconds) : data.Color;
+            if (profile == null)
+            {
+                meshRenderer.material.color = data.Color;
+                return;
+            }
+            var to = profile.MaterialOf(shownDoneness);
+            if (to == null)
+            {
+                meshRenderer.material.color = Color.Lerp(profile.ColorOf(fromDoneness), profile.ColorOf(shownDoneness), blend);
+                return;
+            }
+            var from = profile.MaterialOf(fromDoneness);
+            if (blend >= 1f || from == null)
+            {
+                if (blendMaterial != null) Destroy(blendMaterial);
+                blendMaterial = null;
+                meshRenderer.sharedMaterial = to;
+                return;
+            }
+            if (blendMaterial == null)
+            {
+                blendMaterial = new Material(to);
+                meshRenderer.sharedMaterial = blendMaterial;
+            }
+            blendMaterial.Lerp(from, to, blend);
+        }
+
+        private void OnDestroy()
+        {
+            if (blendMaterial != null) Destroy(blendMaterial);
         }
     }
 }

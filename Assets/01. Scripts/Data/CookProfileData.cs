@@ -1,4 +1,4 @@
-// 조리 시간에 따른 익힘 구간(덜 익음, 적당함, 탐)과 색 변화를 정의하는 데이터
+// 조리 시간에 따른 익힘 구간(덜 익음, 적당함, 탐)과 단계별 겉모습을 정의하는 데이터. 튀김 종류마다 하나씩 만든다
 using UnityEngine;
 
 namespace Dosirak.Data
@@ -10,10 +10,17 @@ namespace Dosirak.Data
     {
         [SerializeField] private float goodFrom = 6f;
         [SerializeField] private float burntFrom = 12f;
-        [SerializeField] private float burnFadeSeconds = 4f;
+        [Tooltip("익힘 단계가 바뀌는 순간 이전 단계 겉모습에서 새 단계로 섞는 시간(초). 단계 안에서는 겉모습이 바뀌지 않는다.")]
+        [SerializeField] private float blendSeconds = 0.3f;
+        [Tooltip("단계별 머티리얼. 비어 있으면 아래 단계별 색을 쓴다.")]
+        [SerializeField] private Material rawMaterial;
+        [SerializeField] private Material goodMaterial;
+        [SerializeField] private Material burntMaterial;
         [SerializeField] private Color rawColor = new Color(0.93f, 0.85f, 0.75f);
         [SerializeField] private Color goodColor = new Color(0.79f, 0.54f, 0.24f);
         [SerializeField] private Color burntColor = new Color(0.25f, 0.15f, 0.08f);
+
+        public float BlendSeconds => blendSeconds;
 
         public Doneness Evaluate(float cookSeconds)
         {
@@ -21,11 +28,18 @@ namespace Dosirak.Data
             return cookSeconds < burntFrom ? Doneness.Good : Doneness.Burnt;
         }
 
-        public Color ColorAt(float cookSeconds)
+        public Material MaterialOf(Doneness doneness) => doneness switch
         {
-            if (cookSeconds < goodFrom) return Color.Lerp(rawColor, goodColor, cookSeconds / goodFrom);
-            if (cookSeconds < burntFrom) return goodColor;
-            return Color.Lerp(goodColor, burntColor, (cookSeconds - burntFrom) / burnFadeSeconds);
-        }
+            Doneness.Raw => rawMaterial,
+            Doneness.Good => goodMaterial,
+            _ => burntMaterial,
+        };
+
+        public Color ColorOf(Doneness doneness) => doneness switch
+        {
+            Doneness.Raw => rawColor,
+            Doneness.Good => goodColor,
+            _ => burntColor,
+        };
     }
 }

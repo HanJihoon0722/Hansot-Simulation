@@ -13,13 +13,20 @@ MonoBehaviour:
   m_Name: ID_Chicken
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Data.ItemData
   displayName: "\uCE58\uD0A8 \uAC00\uB77C\uC544\uAC8C"
-  mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
-  scale: {x: 0.06, y: 0.04, z: 0.06}
+  mesh: {fileID: -3366999756583821826, guid: 1877345c1f7934b40b71b9eb0bd248b3, type: 3}
+  meshVariants:
+  - {fileID: -3366999756583821826, guid: 1877345c1f7934b40b71b9eb0bd248b3, type: 3}
+  - {fileID: 292910967111829455, guid: 1877345c1f7934b40b71b9eb0bd248b3, type: 3}
+  - {fileID: 2285041406518328991, guid: 1877345c1f7934b40b71b9eb0bd248b3, type: 3}
+  - {fileID: 5677130663478928745, guid: 1877345c1f7934b40b71b9eb0bd248b3, type: 3}
+  - {fileID: -650389016141689397, guid: 1877345c1f7934b40b71b9eb0bd248b3, type: 3}
+  scale: {x: 1, y: 1, z: 1}
   color: {r: 1, g: 1, b: 1, a: 1}
   usesTemperature: 1
   startsHot: 0
   holdSeconds: 60
   coolPerSecond: 0.05
-  cookProfile: {fileID: 11400000, guid: 6238c6cda3788b04c9a07d6b0c2f9563, type: 2}
+  cookProfile: {fileID: 11400000, guid: 69dee550abf290a4eaedcfa1fee6f7a6, type: 2}
   slicedResult: {fileID: 11400000, guid: d05c1f6f938271545a20e94db5582366, type: 2}
   perBag: 10
+  finish: {fileID: 0}

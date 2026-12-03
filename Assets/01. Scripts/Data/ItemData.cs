@@ -8,6 +8,8 @@ namespace Dosirak.Data
     {
         [SerializeField] private string displayName;
         [SerializeField] private Mesh mesh;
+        [Tooltip("비어 있지 않으면 물건을 만들 때마다 이 중 하나를 무작위로 쓴다 (가라아게 5종 등).")]
+        [SerializeField] private Mesh[] meshVariants;
         [SerializeField] private Vector3 scale = Vector3.one * 0.1f;
         [SerializeField] private Color color = Color.white;
         [SerializeField] private bool usesTemperature;
@@ -22,6 +24,7 @@ namespace Dosirak.Data
 
         public string DisplayName => displayName;
         public Mesh Mesh => mesh;
+        public Mesh PickMesh() => meshVariants != null && meshVariants.Length > 0 ? meshVariants[Random.Range(0, meshVariants.Length)] : mesh;
         public Vector3 Scale => scale;
         public Color Color => color;
         public bool UsesTemperature => usesTemperature;
