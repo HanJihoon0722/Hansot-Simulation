@@ -202,6 +202,7 @@ GDD 7장 "PC 구매와 택배"의 구조다. 새 인터페이스는 만들지 �
 - `PlaceSurface`의 `TryGetPose`, `TryGetGridPose`, `TryGetWallPose`는 겹쳐서 놓지 못할 때도 마지막으로 계산한 자리를 `pose`에 넣어 돌려준다. 면을 못 찾았거나 면보다 커서 자리를 계산하지 못했으면 `pose`는 기본값이다.
 - `FixtureCarrier.Tick`은 놓지 못해도 자리가 계산됐으면 `PlacementPreview.Show(target, pose, blocked: true)`로 빨간 미리보기를 보인다. 색은 `PlacementPreview.blockedColor` 인스펙터 값이다.
 - 그리드로 놓는 것(가구, 깔개, 벽 장식)은 손에 보이지 않으므로, 자리를 계산하지 못했을 때도(허공, 면 밖) `FixtureCarrier.AimPose`가 정한 시선 끝 자리에 빨간 미리보기를 보인다. 시선이 `reach` 안에서 발밑 높이 평면에 닿으면 그 점, 아니면 시선 끝 바로 아래 발밑 높이다. 벽 장식은 시선 끝에 띄워 플레이어 쪽을 보게 한다.
+- 가구와 깔개는 시선이 바닥에 닿지 않으면 `FixtureCarrier.AimPoint`(시선 끝 아래 발밑 높이 점, 벽처럼 막는 것이 있으면 그 앞까지)의 `aimDropHeight` 위에서 아래로 시선을 쏴 바닥을 찾고, 찾으면 그 시선으로 `TryGetGridPose`를 불러 놓을 자리를 정한다.
 
 ---
 

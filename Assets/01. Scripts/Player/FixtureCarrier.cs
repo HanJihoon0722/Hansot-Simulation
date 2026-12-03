@@ -23,6 +23,8 @@ namespace Dosirak.Player
         [SerializeField] private float riderHeight = 1.5f;
         // 윗면에 닿아 있다고 보는 바닥 높이 차이.
         [SerializeField] private float riderTolerance = 0.03f;
+        // 허공을 겨눴을 때 시선 끝 아래 바닥을 찾으려고 발밑 높이에서 이만큼 위에서 아래로 쏜다.
+        [SerializeField] private float aimDropHeight = 0.5f;
 
         private Movable carried;
         private Transform carriedParent;
@@ -132,7 +134,7 @@ namespace Dosirak.Player
             var cell = gridOn ? cellSize : 0f;
             if (carried.Kind == MoveKind.Wall)
             {
-                if (TryFindSurface(ray, reach, SurfaceKind.Wall, out var wall, out var hit) && wall.TryGetWallFace(hit.normal, out var face))
+                if (TryFindSurface(ray, reach, SurfaceKind.Wall, out var wall, out var hit, out _) && wall.TryGetWallFace(hit.normal, out var face))
                 {
                     ShowGrid(face, hit.point);
                     canPlace = wall.TryGetWallPose(face, hit.point, carried.LocalBox, cell, out pose);
@@ -141,12 +143,22 @@ namespace Dosirak.Player
             }
             else if (carried.UsesGrid)
             {
-                if (TryFindSurface(ray, reach, SurfaceKind.Floor, out var floor, out var hit))
+                if (TryFindSurface(ray, reach, SurfaceKind.Floor, out var floor, out var hit, out var blocked))
                 {
                     ShowGrid(floor.TopFace, hit.point);
                     canPlace = floor.TryGetGridPose(ray, reach, carried.LocalBox, yaw, cell, carried.Kind == MoveKind.Rug, out pose);
                 }
-                else grid.Hide();
+                else
+                {
+                    // 허공을 겨눠도 시선 끝(벽 등에 막히면 그 앞) 바로 아래가 바닥이면 그 자리에 놓는다.
+                    var down = new Ray(AimPoint(ray, Mathf.Min(reach, blocked)) + Vector3.up * aimDropHeight, Vector3.down);
+                    if (TryFindSurface(down, aimDropHeight * 2f, SurfaceKind.Floor, out floor, out hit, out _))
+                    {
+                        ShowGrid(floor.TopFace, hit.point);
+                        canPlace = floor.TryGetGridPose(down, aimDropHeight * 2f, carried.LocalBox, yaw, cell, carried.Kind == MoveKind.Rug, out pose);
+                    }
+                    else grid.Hide();
+                }
             }
             else if (Physics.Raycast(ray, out var hit, reach) && hit.collider.TryGetComponent<PlaceSurface>(out var surface))
                 canPlace = carried.CanRotate
@@ -160,7 +172,7 @@ namespace Dosirak.Player
                 // 자리는 계산됐지만 겹쳐서 놓지 못하면 그 자리에 빨간 미리보기로 알려 준다.
                 // 가구, 깔개, 벽 장식은 손에 보이지 않으므로, 놓을 면을 못 찾아도(허공 등) 시선 끝에 빨갛게 보여 들고 있다는 것을 알린다.
                 if (HasPose(pose)) preview.Show(carried.transform, pose, true);
-                else if (carried.UsesGrid) preview.Show(carried.transform, AimPose(ray, reach), true);
+                else if (carried.UsesGrid) preview.Show(carried.transform, AimPose(ray, Mathf.Min(reach, BlockDistance(ray, reach))), true);
                 else preview.Hide();
                 return false;
             }
@@ -185,6 +197,13 @@ namespace Dosirak.Player
                 var facing = Quaternion.LookRotation(-flat.normalized, Vector3.up);
                 return new Pose(ray.GetPoint(reach) - facing * box.center, facing);
             }
+            var rotation = Quaternion.Euler(0f, yaw, 0f);
+            return new Pose(AimPoint(ray, reach) - rotation * new Vector3(box.center.x, box.min.y, box.center.z), rotation);
+        }
+
+        // 시선이 reach 안에서 발밑 높이 평면에 닿으면 그 점, 아니면 시선 끝 바로 아래 발밑 높이의 점.
+        private Vector3 AimPoint(Ray ray, float reach)
+        {
             var feet = transform.position.y;
             var point = ray.GetPoint(reach);
             if (ray.direction.y < 0f)
@@ -193,8 +212,7 @@ namespace Dosirak.Player
                 if (distance < reach) point = ray.GetPoint(distance);
             }
             point.y = feet;
-            var rotation = Quaternion.Euler(0f, yaw, 0f);
-            return new Pose(point - rotation * new Vector3(box.center.x, box.min.y, box.center.z), rotation);
+            return point;
         }
 
         // 기본값 Pose는 회전 네 값이 모두 0이다. 계산된 자리의 회전은 단위 쿼터니언이라 0이 될 수 없다.
@@ -203,13 +221,14 @@ namespace Dosirak.Player
 
         // 가구를 놓을 바닥이나 벽 장식을 붙일 벽을 찾는다. 시선은 다른 기구와 물건을 통과하고, 그 밖의 것에서 멈춘다.
         // 옆 기구나 벽 장식을 가리켜도 그 뒤의 바닥이나 벽에 대고 밀어 붙일 수 있게 하기 위해서다.
-        private bool TryFindSurface(Ray ray, float reach, SurfaceKind kind, out PlaceSurface found, out RaycastHit foundHit)
+        // blockDistance는 기구와 물건이 아닌 것에 처음 막힌 거리다. 없으면 float.MaxValue.
+        private bool TryFindSurface(Ray ray, float reach, SurfaceKind kind, out PlaceSurface found, out RaycastHit foundHit, out float blockDistance)
         {
             found = null;
             foundHit = default;
             var count = Physics.RaycastNonAlloc(ray, hits, reach, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
             var floorDistance = float.MaxValue;
-            var blockDistance = float.MaxValue;
+            blockDistance = float.MaxValue;
             for (var i = 0; i < count; i++)
             {
                 var hit = hits[i];
@@ -223,6 +242,12 @@ namespace Dosirak.Player
                 else if (CarryRoot(hit.collider.transform) == null) blockDistance = Mathf.Min(blockDistance, hit.distance);
             }
             return found != null && floorDistance < blockDistance;
+        }
+
+        private float BlockDistance(Ray ray, float reach)
+        {
+            TryFindSurface(ray, reach, SurfaceKind.Floor, out _, out _, out var blocked);
+            return blocked;
         }
 
         private void ShowGrid(SurfaceFace face, Vector3 point)
