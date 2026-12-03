@@ -108,7 +108,7 @@ namespace Dosirak.EditorTools
             light.shadows = LightShadows.Soft;
             lightGo.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
 
-            Set(Box("바닥", new Vector3(0f, -0.05f, 0f), new Vector3(8f, 0.1f, 8f), FloorColor).AddComponent<PlaceSurface>(), "isFloor", true);
+            Set(Box("바닥", new Vector3(0f, -0.05f, 0f), new Vector3(8f, 0.1f, 8f), FloorColor).AddComponent<PlaceSurface>(), "kind", (int)SurfaceKind.Floor);
             Box("뒷벽", new Vector3(0f, 1.25f, 2.3f), new Vector3(8f, 2.5f, 0.1f), WallColor);
             Box("앞벽 왼쪽", new Vector3(-2.3f, 1.25f, -2.3f), new Vector3(3.4f, 2.5f, 0.1f), WallColor);
             Box("앞벽 오른쪽", new Vector3(2.3f, 1.25f, -2.3f), new Vector3(3.4f, 2.5f, 0.1f), WallColor);

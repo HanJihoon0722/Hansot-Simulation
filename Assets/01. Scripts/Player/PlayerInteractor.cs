@@ -21,12 +21,23 @@ namespace Dosirak.Player
         [SerializeField] private FixtureCarrier carrier;
         [SerializeField] private int maxPieces = 3;
         [SerializeField] private float pieceSpacing = 0.08f;
+        // R을 짧게 눌렀을 때 돌리는 단위 각도.
+        [SerializeField] private float rotateStep = 45f;
+        // R을 이만큼(초) 넘게 누르고 있으면 마우스로 돌린다. 그 전에 떼면 rotateStep만큼 돌린다. 연타가 끊기지 않을 만큼 짧게 둔다.
+        [SerializeField] private float freeRotateHoldTime = 0.2f;
+        // 마우스로 돌릴 때 마우스 이동 1픽셀당 돌리는 각도.
+        [SerializeField] private float freeRotateSensitivity = 0.3f;
 
         private InputAction hand;
         private InputAction whole;
         private InputAction use;
         private InputAction carry;
         private InputAction rotate;
+        private InputAction lookInput;
+        private bool rotating;
+        private InputAction gridToggle;
+        private bool freeRotating;
+        private float rotateHeldTime;
         private readonly List<Item> heldPieces = new List<Item>();
         private IPieceSource pieceOrigin;
         private readonly List<string> promptParts = new List<string>();
@@ -61,6 +72,8 @@ namespace Dosirak.Player
             use = map.FindAction("Use", true);
             carry = map.FindAction("Carry", true);
             rotate = map.FindAction("Rotate", true);
+            lookInput = map.FindAction("Look", true);
+            gridToggle = map.FindAction("GridToggle", true);
         }
 
         private void Update()
@@ -70,6 +83,8 @@ namespace Dosirak.Player
                 RefreshCarrying();
                 return;
             }
+            rotating = false;
+            controller.LookLocked = false;
             placing = null;
             var acted = Refresh(out var placePose);
             if (placing != null && !acted) preview.Show(placing.transform, placePose);
@@ -144,23 +159,64 @@ namespace Dosirak.Player
             // 통째로 든 것(디스펜서, 박스)은 봉지처럼 오른쪽 클릭으로 내려놓는다. 취소는 없다.
             if (carrier.Carried.IsPack)
             {
-                if (carrier.Tick(ray, reach, whole.WasPressedThisFrame(), false))
+                if (carrier.Tick(ray, reach, whole.WasPressedThisFrame()))
                     promptParts.Add($"[{whole.GetBindingDisplayString()}] 통째로 내려놓기");
                 Prompt = string.Join("    ", promptParts);
                 return;
             }
-            if (carry.WasPressedThisFrame())
+            // F를 다시 누르거나 오른쪽 클릭으로 취소한다.
+            if (carry.WasPressedThisFrame() || whole.WasPressedThisFrame())
             {
                 carrier.Cancel();
+                rotating = false;
+                controller.LookLocked = false;
                 Prompt = "";
                 return;
             }
-            var furniture = carrier.IsFurniture;
-            var canPlace = carrier.Tick(ray, reach, hand.WasPressedThisFrame(), rotate.WasPressedThisFrame());
+            var canRotate = carrier.CanRotate;
+            if (canRotate) UpdateRotate();
+            if (carrier.UsesGrid && gridToggle.WasPressedThisFrame()) carrier.ToggleGrid();
+            var canPlace = carrier.Tick(ray, reach, hand.WasPressedThisFrame());
             if (canPlace) promptParts.Add($"[{hand.GetBindingDisplayString()}] 내려놓기");
-            if (furniture) promptParts.Add($"[{rotate.GetBindingDisplayString()}] 돌리기");
-            promptParts.Add($"[{carry.GetBindingDisplayString(InputBinding.DisplayStringOptions.DontIncludeInteractions)}] 취소");
+            if (canRotate)
+            {
+                var key = rotate.GetBindingDisplayString();
+                promptParts.Add($"[{key}] {rotateStep:0}도 돌리기    [{key} 길게] 마우스로 돌리기");
+            }
+            if (carrier.UsesGrid) promptParts.Add($"[{gridToggle.GetBindingDisplayString()}] 그리드 {(carrier.GridOn ? "끄기" : "켜기")}");
+            promptParts.Add($"[{carry.GetBindingDisplayString(InputBinding.DisplayStringOptions.DontIncludeInteractions)}/{whole.GetBindingDisplayString()}] 취소");
             Prompt = string.Join("    ", promptParts);
+        }
+
+        // R을 freeRotateHoldTime보다 짧게 누르면 다음 rotateStep도 배수로 돌린다.
+        // 그보다 길게 누르고 있으면 그 자리에서 마우스 좌우로 각도 제한 없이 돌리고, 떼면 그리드 칸에 다시 맞춘다.
+        private void UpdateRotate()
+        {
+            if (rotate.WasPressedThisFrame())
+            {
+                rotating = true;
+                freeRotating = false;
+                rotateHeldTime = 0f;
+            }
+            if (rotating && rotate.IsPressed())
+            {
+                rotateHeldTime += Time.deltaTime;
+                if (!freeRotating && rotateHeldTime >= freeRotateHoldTime)
+                {
+                    freeRotating = true;
+                    carrier.BeginFreeRotate();
+                }
+                if (freeRotating) carrier.Rotate(lookInput.ReadValue<Vector2>().x * freeRotateSensitivity);
+            }
+            if (rotating && !rotate.IsPressed())
+            {
+                if (freeRotating) carrier.EndFreeRotate();
+                else carrier.StepRotate(rotateStep);
+                rotating = false;
+                freeRotating = false;
+            }
+            // 누르고 있는 동안은 시선을 멈춘다. 짧게 누를 때도 그 사이 시선이 흔들리지 않는다.
+            controller.LookLocked = rotating;
         }
 
         // 왼쪽 클릭. 꺼내기, 넣기, 들기, 내려놓기, 담기, 되돌리기.

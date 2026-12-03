@@ -1,4 +1,4 @@
-// 가구를 드는 동안 시선이 닿은 바닥 주변에 놓는 칸과 같은 기준의 그리드 선을 보여 주는 컴포넌트
+// 가구나 벽 장식을 드는 동안 시선이 닿은 바닥이나 벽 주변에 놓는 칸과 같은 기준의 그리드 선을 보여 주는 컴포넌트
 using Dosirak.Placement;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -20,22 +20,19 @@ namespace Dosirak.Player
         private Material material;
         private Texture2D texture;
 
-        public void Show(PlaceSurface surface, Vector3 point, float cell)
+        public void Show(SurfaceFace face, Vector3 point, float cell)
         {
             if (quad == null) Build();
-            var t = surface.transform;
-            var right = t.right;
-            var forward = t.forward;
-            var corner = surface.TopCorner;
-            var offset = point - corner;
+            var offset = point - face.Corner;
             // 칸 경계에 맞춘 시작점. 선이 가구가 놓이는 칸 경계와 겹친다.
-            var startU = (Mathf.Floor(Vector3.Dot(offset, right) / cell) - radiusCells) * cell;
-            var startV = (Mathf.Floor(Vector3.Dot(offset, forward) / cell) - radiusCells) * cell;
+            var startU = (Mathf.Floor(Vector3.Dot(offset, face.U) / cell) - radiusCells) * cell;
+            var startV = (Mathf.Floor(Vector3.Dot(offset, face.V) / cell) - radiusCells) * cell;
             var cells = radiusCells * 2 + 1;
             var size = cells * cell;
 
-            quad.position = corner + right * (startU + size * 0.5f) + forward * (startV + size * 0.5f) + t.up * lift;
-            quad.rotation = Quaternion.LookRotation(forward, t.up) * Quaternion.Euler(90f, 0f, 0f);
+            quad.position = face.Corner + face.U * (startU + size * 0.5f) + face.V * (startV + size * 0.5f) + face.Normal * lift;
+            // 쿼드는 -Z 쪽에서 보이므로 -Z를 면의 법선에 맞춘다. X는 U, Y는 V 방향이 된다.
+            quad.rotation = Quaternion.LookRotation(-face.Normal, face.V);
             quad.localScale = new Vector3(size, size, 1f);
             material.mainTextureScale = new Vector2(cells, cells);
             quad.gameObject.SetActive(true);

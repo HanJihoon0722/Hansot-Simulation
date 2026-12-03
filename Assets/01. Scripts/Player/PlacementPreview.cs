@@ -42,7 +42,7 @@ namespace Dosirak.Player
         {
             Clear();
             var itemTransform = target;
-            var itemScale = itemTransform.lossyScale;
+            var toItem = Quaternion.Inverse(itemTransform.rotation);
             foreach (var r in renderers)
             {
                 var filter = r.GetComponent<MeshFilter>();
@@ -51,10 +51,11 @@ namespace Dosirak.Player
                 var go = new GameObject(r.name);
                 var t = go.transform;
                 t.SetParent(root, false);
-                t.localPosition = itemTransform.InverseTransformPoint(r.transform.position);
-                t.localRotation = Quaternion.Inverse(itemTransform.rotation) * r.transform.rotation;
-                var s = r.transform.lossyScale;
-                t.localScale = new Vector3(s.x / itemScale.x, s.y / itemScale.y, s.z / itemScale.z);
+                // 미리보기 루트는 크기 배율이 1이다. 대상 루트에 배율이 걸린 상자(냉장고 임시 상자 등)도 실제 크기로 보이도록
+                // 위치는 배율 없이 회전만 되돌리고, 크기는 렌더러의 실제 크기(lossyScale)를 그대로 쓴다.
+                t.localPosition = toItem * (r.transform.position - itemTransform.position);
+                t.localRotation = toItem * r.transform.rotation;
+                t.localScale = r.transform.lossyScale;
 
                 go.AddComponent<MeshFilter>().sharedMesh = filter.sharedMesh;
                 var ghost = go.AddComponent<MeshRenderer>();

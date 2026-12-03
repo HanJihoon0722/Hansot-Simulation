@@ -12,7 +12,11 @@
                 { "name": "Use", "type": "Button", "id": "6a1d2c4e-0001-4b5a-9c00-000000000014", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
                 { "name": "ToggleCursor", "type": "Button", "id": "6a1d2c4e-0001-4b5a-9c00-000000000015", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
                 { "name": "Carry", "type": "Button", "id": "6a1d2c4e-0001-4b5a-9c00-000000000017", "expectedControlType": "Button", "processors": "", "interactions": "Hold(duration=0.5)", "initialStateCheck": false },
-                { "name": "Rotate", "type": "Button", "id": "6a1d2c4e-0001-4b5a-9c00-000000000018", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false }
+                { "name": "Rotate", "type": "Button", "id": "6a1d2c4e-0001-4b5a-9c00-000000000018", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
+                { "name": "Sprint", "type": "Button", "id": "6a1d2c4e-0001-4b5a-9c00-000000000019", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
+                { "name": "Jump", "type": "Button", "id": "6a1d2c4e-0001-4b5a-9c00-000000000020", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
+                { "name": "Crouch", "type": "Button", "id": "6a1d2c4e-0001-4b5a-9c00-000000000021", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
+                { "name": "GridToggle", "type": "Button", "id": "6a1d2c4e-0001-4b5a-9c00-000000000022", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false }
             ],
             "bindings": [
                 { "name": "WASD", "id": "6a1d2c4e-0001-4b5a-9c00-000000000101", "path": "2DVector", "interactions": "", "processors": "", "groups": "", "action": "Move", "isComposite": true, "isPartOfComposite": false },
@@ -26,7 +30,11 @@
                 { "name": "", "id": "6a1d2c4e-0001-4b5a-9c00-000000000108", "path": "<Keyboard>/e", "interactions": "", "processors": "", "groups": "", "action": "Use", "isComposite": false, "isPartOfComposite": false },
                 { "name": "", "id": "6a1d2c4e-0001-4b5a-9c00-000000000109", "path": "<Keyboard>/tab", "interactions": "", "processors": "", "groups": "", "action": "ToggleCursor", "isComposite": false, "isPartOfComposite": false },
                 { "name": "", "id": "6a1d2c4e-0001-4b5a-9c00-000000000111", "path": "<Keyboard>/f", "interactions": "", "processors": "", "groups": "", "action": "Carry", "isComposite": false, "isPartOfComposite": false },
-                { "name": "", "id": "6a1d2c4e-0001-4b5a-9c00-000000000112", "path": "<Keyboard>/r", "interactions": "", "processors": "", "groups": "", "action": "Rotate", "isComposite": false, "isPartOfComposite": false }
+                { "name": "", "id": "6a1d2c4e-0001-4b5a-9c00-000000000112", "path": "<Keyboard>/r", "interactions": "", "processors": "", "groups": "", "action": "Rotate", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "6a1d2c4e-0001-4b5a-9c00-000000000113", "path": "<Keyboard>/leftShift", "interactions": "", "processors": "", "groups": "", "action": "Sprint", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "6a1d2c4e-0001-4b5a-9c00-000000000114", "path": "<Keyboard>/space", "interactions": "", "processors": "", "groups": "", "action": "Jump", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "6a1d2c4e-0001-4b5a-9c00-000000000115", "path": "<Keyboard>/leftCtrl", "interactions": "", "processors": "", "groups": "", "action": "Crouch", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "6a1d2c4e-0001-4b5a-9c00-000000000116", "path": "<Keyboard>/g", "interactions": "", "processors": "", "groups": "", "action": "GridToggle", "isComposite": false, "isPartOfComposite": false }
             ]
         }
     ],
