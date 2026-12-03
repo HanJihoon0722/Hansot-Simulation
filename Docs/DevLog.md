@@ -6,6 +6,16 @@
 
 ---
 
+## 2026-12-03 [Art] 튀김기 원본 블렌드 파일 갱신
+
+**변경**
+- `ArtSource/Blend/Equipment/SM_Equip_Fryer.blend`를 사용자가 Blender에서 다시 저장한 상태로 올렸다(234401바이트에서 235823바이트).
+
+**메모**
+- 에이전트가 고친 파일이 아니라 바뀐 내용은 따로 적지 않았다. Unity로 다시 내보낸 FBX는 없다.
+
+---
+
 ## 2026-12-03 [Docs] 영어 제목을 Korean Lunchbox Shop Simulator로 정함
 
 **추가**
