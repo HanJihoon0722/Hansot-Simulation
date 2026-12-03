@@ -53,6 +53,8 @@ namespace Dosirak.Player
         public IReadOnlyList<Item> HeldPieces => heldPieces;
         public GameObject Target { get; private set; }
         public string Prompt { get; private set; } = "";
+        // F 길게 누르기 진행률(0~1). 옮길 기구를 보며 누르고 있는 동안만 0보다 크다.
+        public float CarryProgress { get; private set; }
 
         private struct Look
         {
@@ -81,6 +83,7 @@ namespace Dosirak.Player
 
         private void Update()
         {
+            CarryProgress = 0f;
             if (carrier.IsCarrying)
             {
                 RefreshCarrying();
@@ -131,6 +134,7 @@ namespace Dosirak.Player
             if (useAction != null) promptParts.Add($"[{use.GetBindingDisplayString()}] {useLabel}");
             if (movable != null) promptParts.Add($"[{carry.GetBindingDisplayString(InputBinding.DisplayStringOptions.DontIncludeInteractions)} 길게] 옮기기");
             Prompt = string.Join("    ", promptParts);
+            if (movable != null && carry.IsInProgress()) CarryProgress = carry.GetTimeoutCompletionPercentage();
 
             if (hand.WasPressedThisFrame() && handAction != null) handAction();
             else if (whole.WasPressedThisFrame() && wholeAction != null) wholeAction();

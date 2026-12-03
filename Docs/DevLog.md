@@ -6,6 +6,21 @@
 
 ---
 
+## 2026-12-04 [Feat] F 길게 누르기 원형 게이지
+
+**추가**
+- 옮길 수 있는 기구를 보며 F를 누르는 동안 조준점 둘레(지름 40px)에 흰 고리 게이지가 위쪽부터 시계 방향으로 찬다. 다 차면 기구를 든다. 언제 들리는지 알 수 없어 답답했다.
+- `PlayerInteractor.CarryProgress`(0~1). Input System의 길게 누르기 진행률을 그대로 써서, `.inputactions`의 누르는 시간을 바꾸면 게이지도 따라 바뀐다.
+- `PlayerHud.carryGauge`와 Main 씬 HUD의 "옮기기 게이지"(Image, Filled Radial 360). 고리 그림 `T_UI_Ring`(`Assets/05. Art/UI/`)을 새로 만들었다.
+
+**메모**
+- 플레이 모드에서 F 입력을 흉내 내어 게이지가 차고, 다 차면 기구를 드는 것을 확인했다.
+- Main 씬에 `FixtureCarrier.aimDropHeight`(0.5) 직렬화 줄이 같이 들어갔다. 이전 커밋에서 넣은 필드의 기본값이다.
+
+---
+
+---
+
 ## 2026-12-04 [Art] 가라아게 봉지 모델과 흩어 담기
 
 **추가**
