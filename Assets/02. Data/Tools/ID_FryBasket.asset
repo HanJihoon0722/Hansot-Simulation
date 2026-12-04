@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fe1739b272232248891878cabe067f3, type: 3}
+  m_Name: ID_FryBasket
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Data.ItemData
+  displayName: "\uD280\uAE40 \uBC14\uAD6C\uB2C8"
+  mesh: {fileID: 4585727072158782642, guid: a43d234b3138d4541b00f635b622ad51, type: 3}
+  meshVariants: []
+  scale: {x: 1, y: 1, z: 1}
+  color: {r: 0.25, g: 0.25, b: 0.25, a: 1}
+  materials:
+  - {fileID: 2100000, guid: 9d4ec51a8d1dff442a54f0344b47d2da, type: 2}
+  - {fileID: 2100000, guid: 128e754196becb44db38f0e1ba5be822, type: 2}
+  - {fileID: 2100000, guid: a53df0caf1374b9498858e20c087b4fa, type: 2}
+  usesTemperature: 0
+  startsHot: 0
+  holdSeconds: 60
+  coolPerSecond: 0.05
+  cookProfile: {fileID: 0}
+  slicedResult: {fileID: 0}
+  perBag: 1
+  finish: {fileID: 0}

@@ -31,8 +31,8 @@ namespace Dosirak.Cooking
         public bool KeepWarm { get; set; }
         // 원래 자리 (튀김기 칸의 바구니). 내용물을 전부 옮기면 이곳으로 돌아간다.
         public IItemReceiver Home { get; set; }
-        // 다른 물건을 담는 용기(봉지, 바구니, 보울 등)가 아니면 낱개다.
-        public bool IsPiece => GetComponent<IItemReceiver>() == null;
+        // 다른 물건을 담는 용기(봉지, 바구니, 보울 등)나 식용유 통이 아니면 낱개다.
+        public bool IsPiece => GetComponent<IItemReceiver>() == null && GetComponent<OilCan>() == null;
 
         private void Awake()
         {

@@ -1,4 +1,5 @@
-// E로 켜고, 치킨을 넣으면 누름대가 눌러 갈아 아래 밧드에 슬라이스를 떨어뜨리는 치킨 슬라이서 기계
+// 치킨을 최대 3개 넣고 E로 켜면 누름 뚜껑이 눌러 갈아 아래 밧드에 슬라이스를 떨어뜨리는 치킨 슬라이서 기계
+using System.Collections.Generic;
 using Dosirak.Data;
 using Dosirak.Interaction;
 using UnityEngine;
@@ -11,27 +12,35 @@ namespace Dosirak.Cooking
         [SerializeField] private Transform[] blades;
         [Tooltip("누름 뚜껑. 치킨을 누르는 동안에만 보인다.")]
         [SerializeField] private Transform pusher;
-        [Tooltip("치킨이 갈리는 동안 놓이는 자리(위쪽 통 안).")]
+        [Tooltip("치킨이 놓이는 자리(위쪽 통 안).")]
         [SerializeField] private Transform hopper;
+        [Tooltip("통 안에서 치킨이 놓이는 자리. 넣은 순서대로 채운다.")]
+        [SerializeField] private Vector3[] slotOffsets =
+        {
+            new Vector3(0f, 0f, -0.038f), new Vector3(0f, 0f, 0.038f), new Vector3(0f, 0.03f, 0f),
+        };
         [Tooltip("밧드가 놓이는 자리(받침판 위).")]
         [SerializeField] private Transform panSocket;
         [SerializeField] private ItemData panKind;
         [SerializeField] private Item startingPan;
         [Header("동작 값")]
-        [SerializeField] private float sliceSeconds = 2f;
+        [Tooltip("넣은 치킨 개수별 가는 시간(초). [0]이 1개일 때다. 길이가 한 번에 넣을 수 있는 최대 개수다.")]
+        [SerializeField] private float[] sliceSecondsByCount = { 2f, 3.75f, 5f };
         [Tooltip("켜져 있을 때 칼날 드럼이 도는 속도(도/초). 좌우 두 드럼은 윗면이 가운데로 말려 들어가게 서로 반대로 돈다.")]
         [SerializeField] private float bladeSpeed = 720f;
-        [Tooltip("자를 때 누름대가 내려가는 거리(m).")]
+        [Tooltip("자를 때 누름 뚜껑이 내려가는 거리(m).")]
         [SerializeField] private float pushDepth = 0.05f;
 
-        private bool isOn;
-        private Item current;
+        private readonly List<Item> loaded = new List<Item>();
+        private bool running;
         private float timer;
+        private float duration;
         private Item pan;
         private PieceContainer panContents;
         private Vector3 pusherTop;
 
-        public string UseLabel => isOn ? "슬라이서 끄기" : "슬라이서 켜기";
+        // 치킨이 들어 있고 아직 돌지 않을 때만 켤 수 있다. 다 갈리면 저절로 꺼진다.
+        public string UseLabel => !running && loaded.Count > 0 ? "슬라이서 켜기" : "";
 
         private void Awake()
         {
@@ -45,41 +54,53 @@ namespace Dosirak.Cooking
             if (startingPan != null) Receive(startingPan);
         }
 
-        public void Use() => isOn = !isOn;
+        public void Use()
+        {
+            if (running || loaded.Count == 0) return;
+            running = true;
+            duration = sliceSecondsByCount[loaded.Count - 1];
+            timer = duration;
+        }
 
         private void Update()
         {
             if (pan != null && pan.transform.parent != panSocket) ReleasePan();
-            // 두 드럼의 윗면이 가운데로 말려 들어가게 돌린다. 분쇄기처럼 사이에 넣은 치킨을 아래로 끌어내린다.
-            if (isOn)
-                foreach (var blade in blades)
-                    blade.Rotate(0f, 0f, Mathf.Sign(blade.localPosition.x) * bladeSpeed * Time.deltaTime, Space.Self);
-
-            if (current == null)
+            if (!running)
             {
                 pusher.gameObject.SetActive(false);
                 return;
             }
+            // 두 드럼의 윗면이 가운데로 말려 들어가게 돌린다. 분쇄기처럼 사이에 넣은 치킨을 아래로 끌어내린다.
+            foreach (var blade in blades)
+                blade.Rotate(0f, 0f, Mathf.Sign(blade.localPosition.x) * bladeSpeed * Time.deltaTime, Space.Self);
+
             timer -= Time.deltaTime;
             // 뚜껑이 나타나 내려가며 치킨을 칼날 쪽으로 밀어 넣는다. 다 갈리면 다시 사라진다.
             pusher.gameObject.SetActive(true);
-            var t = Mathf.Clamp01(1f - timer / sliceSeconds);
-            pusher.localPosition = pusherTop + Vector3.down * (pushDepth * t);
-            current.transform.localPosition = Vector3.down * (pushDepth * t);
-            // 자르는 도중 밧드를 빼거나 밧드가 차면, 밧드가 다시 받을 수 있을 때까지 기다린다.
-            if (timer > 0f || panContents == null || !panContents.AcceptsKind(current.Data.SlicedResult)) return;
+            var push = Vector3.down * (pushDepth * Mathf.Clamp01(1f - timer / duration));
+            pusher.localPosition = pusherTop + push;
+            for (var i = 0; i < loaded.Count; i++) loaded[i].transform.localPosition = slotOffsets[i] + push;
+            // 자르는 도중 밧드를 빼거나 밧드에 자리가 모자라면, 밧드가 다시 받을 수 있을 때까지 기다린다.
+            if (timer > 0f || !PanFits(loaded[0].Data.SlicedResult, loaded.Count)) return;
 
-            var item = current;
-            current = null;
-            item.ChangeData(item.Data.SlicedResult);
-            panContents.Receive(item);
+            foreach (var item in loaded)
+            {
+                item.ChangeData(item.Data.SlicedResult);
+                panContents.Receive(item);
+            }
+            loaded.Clear();
+            running = false;
         }
+
+        // 밧드가 이 종류를 count개 더 받을 수 있는지.
+        private bool PanFits(ItemData kind, int count) =>
+            panContents != null && panContents.AcceptsKind(kind) && panContents.Count + count <= panContents.Capacity;
 
         public bool CanReceive(Item item)
         {
             if (item.Data == panKind) return pan == null || (pan == item && item.transform.parent != panSocket);
-            return isOn && current == null && panContents != null && item.IsPiece
-                && item.Data.SlicedResult != null && panContents.AcceptsKind(item.Data.SlicedResult);
+            return !running && loaded.Count < sliceSecondsByCount.Length && item.IsPiece
+                && item.Data.SlicedResult != null && PanFits(item.Data.SlicedResult, loaded.Count + 1);
         }
 
         public void Receive(Item item)
@@ -92,9 +113,8 @@ namespace Dosirak.Cooking
                 item.PutInto(panSocket, Vector3.zero, true);
                 return;
             }
-            current = item;
-            timer = sliceSeconds;
-            item.PutInto(hopper, Vector3.zero);
+            item.PutInto(hopper, slotOffsets[loaded.Count]);
+            loaded.Add(item);
         }
 
         private void ReleasePan()

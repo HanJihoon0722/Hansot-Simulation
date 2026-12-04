@@ -11,6 +11,8 @@ namespace Dosirak.Cooking
         [SerializeField] private Transform socket;
         [SerializeField] private Item startingBasket;
         [SerializeField] private float lowerDepth = 0.2f;
+        [Tooltip("이 칸이 걸린 기름통. 비워 두면 기름 없이 튀긴다 (PoC 씬).")]
+        [SerializeField] private FryerOil oil;
 
         private Item basket;
         private PieceContainer contents;
@@ -18,7 +20,8 @@ namespace Dosirak.Cooking
 
         public bool IsLowered { get; private set; }
         public PieceContainer Contents => contents;
-        public string UseLabel => basket == null ? "" : IsLowered ? "바구니 올리기" : "바구니 내리기";
+        // 기름이 없거나 너무 더러우면 내릴 수 없다.
+        public string UseLabel => basket == null ? "" : IsLowered ? "바구니 올리기" : oil != null && !oil.CanLower ? "" : "바구니 내리기";
 
         // Item.Awake가 끝난 뒤에 넣어야 해서 Start에서 처리한다.
         private void Start()
@@ -30,7 +33,8 @@ namespace Dosirak.Cooking
         private void Update()
         {
             if (basket != null && basket.transform.parent != socket) Release();
-            if (IsLowered) contents.Cook(Time.deltaTime);
+            // 내린 뒤에 기름을 빼면 더 익지 않는다.
+            if (IsLowered && (oil == null || oil.HasOil)) contents.Cook(Time.deltaTime);
         }
 
         // 방금 꺼낸 자기 바구니는 Update 전이라도 다시 받는다.
@@ -47,8 +51,10 @@ namespace Dosirak.Cooking
 
         public void Use()
         {
-            if (basket == null) return;
+            if (basket == null || (!IsLowered && oil != null && !oil.CanLower)) return;
             IsLowered = !IsLowered;
+            // 넣은 튀김 개수만큼 기름이 더러워진다.
+            if (IsLowered && oil != null) oil.AddDirt(contents.Count);
             socket.localPosition = raisedPosition + Vector3.down * (IsLowered ? lowerDepth : 0f);
             // 기름에 잠긴 동안은 바구니를 집을 수 없다.
             basket.SetHittable(!IsLowered);

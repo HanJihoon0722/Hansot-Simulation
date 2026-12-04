@@ -1,4 +1,4 @@
-// 시선 레이캐스트로 대상을 찾고 기본 손 동작(왼쪽 클릭), 용기 통째로 동작(오른쪽 클릭), 기구 사용(E), 기구 들기(F 길게)를 처리하는 컴포넌트
+// 시선 레이캐스트로 대상을 찾고 기본 손 동작(왼쪽 클릭), 기름 붓기(왼쪽 클릭 길게), 용기 통째로 동작(오른쪽 클릭), 기구 사용(E), 기구 들기(F 길게)를 처리하는 컴포넌트
 using System;
 using System.Collections.Generic;
 using Dosirak.Cooking;
@@ -46,6 +46,9 @@ namespace Dosirak.Player
         private readonly List<string> promptParts = new List<string>();
         // 이번 프레임에 내려놓기 동작이 잡힌 물건. 미리보기를 보여 줄 대상이다.
         private Item placing;
+        // 식용유 통을 붓고 있는 튀김기와 누르고 있던 시간.
+        private FryerOil pouringInto;
+        private float pourTimer;
 
         // 손에 든 물건 하나 (봉지, 바구니, 트레이, 보울, 봉투, 주걱).
         public Item HeldWhole { get; private set; }
@@ -53,7 +56,7 @@ namespace Dosirak.Player
         public IReadOnlyList<Item> HeldPieces => heldPieces;
         public GameObject Target { get; private set; }
         public string Prompt { get; private set; } = "";
-        // F 길게 누르기 진행률(0~1). 옮길 기구를 보며 누르고 있는 동안만 0보다 크다.
+        // 길게 누르기 진행률(0~1). F로 옮길 기구를 보며 누르거나 왼쪽 클릭으로 기름을 붓는 동안만 0보다 크다.
         public float CarryProgress { get; private set; }
 
         private struct Look
@@ -92,6 +95,8 @@ namespace Dosirak.Player
             rotating = false;
             controller.LookLocked = false;
             placing = null;
+            // 붓는 중에 손을 떼거나 커서를 풀면 붓기를 그만둔다.
+            if (pouringInto != null && (!hand.IsPressed() || !controller.IsActive)) CancelPour();
             var acted = Refresh(out var placePose);
             if (placing != null && !acted) preview.Show(placing.transform, placePose);
             else preview.Hide();
@@ -105,7 +110,11 @@ namespace Dosirak.Player
             Prompt = "";
             if (!controller.IsActive) return false;
             var ray = new Ray(cam.transform.position, cam.transform.forward);
-            if (!Physics.Raycast(ray, out var hit, reach)) return false;
+            if (!Physics.Raycast(ray, out var hit, reach))
+            {
+                if (pouringInto != null) CancelPour();
+                return false;
+            }
 
             Target = hit.collider.gameObject;
             var look = new Look
@@ -122,6 +131,8 @@ namespace Dosirak.Player
             if (toPlace != null && hit.collider.TryGetComponent<PlaceSurface>(out var surface))
                 look.CanPlace = surface.TryGetPose(ray, reach, toPlace.LocalBox, out look.PlacePose);
             placePose = look.PlacePose;
+            var pourTarget = PlanPour(hit.collider.GetComponentInParent<FryerOil>());
+            if (pouringInto != null && pourTarget != pouringInto) CancelPour();
 
             var handAction = PlanPaint(ray, out var handLabel) ?? PlanHand(look, out handLabel);
             var wholeAction = PlanWhole(look, out var wholeLabel);
@@ -129,6 +140,7 @@ namespace Dosirak.Player
             var movable = PlanCarry(look);
 
             promptParts.Clear();
+            if (pourTarget != null) promptParts.Add($"[{hand.GetBindingDisplayString()} 길게] 기름 붓기");
             if (handAction != null) promptParts.Add($"[{hand.GetBindingDisplayString()}] {handLabel}");
             if (wholeAction != null) promptParts.Add($"[{whole.GetBindingDisplayString()}] {wholeLabel}");
             if (useAction != null) promptParts.Add($"[{use.GetBindingDisplayString()}] {useLabel}");
@@ -136,12 +148,50 @@ namespace Dosirak.Player
             Prompt = string.Join("    ", promptParts);
             if (movable != null && carry.IsInProgress()) CarryProgress = carry.GetTimeoutCompletionPercentage();
 
-            if (hand.WasPressedThisFrame() && handAction != null) handAction();
+            if (pourTarget != null && hand.IsPressed()) Pour(pourTarget);
+            else if (hand.WasPressedThisFrame() && handAction != null) handAction();
             else if (whole.WasPressedThisFrame() && wholeAction != null) wholeAction();
             else if (use.WasPressedThisFrame() && useAction != null) useAction();
             else if (carry.WasPerformedThisFrame() && movable != null) carrier.PickUp(movable);
             else return false;
             return true;
+        }
+
+        // 왼쪽 클릭 길게. 가득 찬 식용유 통을 들고 비어 있는 튀김기를 보면 붓는다. 붓고 있는 튀김기는 계속 대상이다.
+        private FryerOil PlanPour(FryerOil fryer)
+        {
+            if (fryer == null || HeldWhole == null || !HeldWhole.TryGetComponent<OilCan>(out var can) || !can.IsFull) return null;
+            return fryer == pouringInto || fryer.CanPour ? fryer : null;
+        }
+
+        // 누르고 있는 동안 통이 떠서 기울며 기름이 찬다. 끝까지 누르면 빈 통이 손으로 돌아온다.
+        private void Pour(FryerOil fryer)
+        {
+            var can = HeldWhole.GetComponent<OilCan>();
+            if (pouringInto == null)
+            {
+                pouringInto = fryer;
+                pourTimer = 0f;
+                fryer.BeginPour(can);
+            }
+            pourTimer += Time.deltaTime;
+            var progress = Mathf.Clamp01(pourTimer / fryer.PourSeconds);
+            CarryProgress = progress;
+            if (progress < 1f)
+            {
+                fryer.SetPour(progress);
+                return;
+            }
+            fryer.FinishPour();
+            pouringInto = null;
+            HoldWhole(HeldWhole);
+        }
+
+        private void CancelPour()
+        {
+            pouringInto.CancelPour();
+            pouringInto = null;
+            HoldWhole(HeldWhole);
         }
 
         // E. 기구 조작. 택배 상자는 풀면서 나온 기구를 곧바로 들어 배치 상태가 되므로 손이 비어 있어야 한다.
