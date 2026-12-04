@@ -351,16 +351,7 @@ namespace Dosirak.Player
                 var source = look.Source;
                 return () => AddPiece(source.TakeOne(null), source);
             }
-            if (look.Receiver != null && look.Receiver.CanReceive(last))
-            {
-                label = "넣기";
-                var receiver = look.Receiver;
-                return () =>
-                {
-                    RemoveLastPiece();
-                    receiver.Receive(last);
-                };
-            }
+            // 넣기는 오른쪽 클릭이다. 왼쪽 클릭은 꺼내기와 내려놓기만 한다.
             if (!look.CanPlace) return null;
             label = "내려놓기";
             placing = last;
@@ -435,7 +426,7 @@ namespace Dosirak.Player
             };
         }
 
-        // 오른쪽 클릭. 봉지, 바구니, 트레이, 디스펜서를 통째로 들고 내려놓기, 전부 옮기기. 낱개를 봉지에 다시 넣기.
+        // 오른쪽 클릭. 봉지, 바구니, 트레이, 디스펜서를 통째로 들고 내려놓기, 전부 옮기기. 든 낱개를 대상에 넣거나 꺼낸 곳에 다시 넣기.
         private Action PlanWhole(Look look, out string label)
         {
             label = "";
@@ -457,13 +448,24 @@ namespace Dosirak.Player
             if (heldPieces.Count > 0)
             {
                 var last = heldPieces[heldPieces.Count - 1];
-                if (look.Source == null || !look.Source.CanReturn(last)) return null;
-                label = "다시 넣기";
-                var source = look.Source;
+                var isOrigin = look.Source != null && ReferenceEquals(look.Source, pieceOrigin);
+                if (look.Source != null && look.Source.CanReturn(last) && (isOrigin || look.Receiver == null || !look.Receiver.CanReceive(last)))
+                {
+                    label = isOrigin ? "다시 넣기" : "넣기";
+                    var source = look.Source;
+                    return () =>
+                    {
+                        RemoveLastPiece();
+                        source.Return(last);
+                    };
+                }
+                if (look.Receiver == null || !look.Receiver.CanReceive(last)) return null;
+                label = "넣기";
+                var receiver = look.Receiver;
                 return () =>
                 {
                     RemoveLastPiece();
-                    source.Return(last);
+                    receiver.Receive(last);
                 };
             }
 
