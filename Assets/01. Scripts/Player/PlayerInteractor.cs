@@ -352,9 +352,9 @@ namespace Dosirak.Player
                 label = item.TryGetComponent<BowlContainer>(out var bowl) ? $"{bowl.Menu.DisplayName} 담기" : $"{item.Data.DisplayName} 담기";
                 return () => heldReceiver.Receive(item);
             }
-            if (IsPack(held)) return null;
-
-            if (look.Source != null && look.Source.CanReturn(held))
+            // 봉지, 바구니, 트레이는 넣을 곳이 없고 놓을 수 있는 면을 보면 오른쪽 클릭처럼 통째로 내려놓는다.
+            var pack = IsPack(held);
+            if (!pack && look.Source != null && look.Source.CanReturn(held))
             {
                 label = "되돌리기";
                 var source = look.Source;
@@ -364,7 +364,7 @@ namespace Dosirak.Player
                     source.Return(held);
                 };
             }
-            if (look.Receiver != null && !ReferenceEquals(look.Receiver, heldReceiver) && look.Receiver.CanReceive(held))
+            if (!pack && look.Receiver != null && !ReferenceEquals(look.Receiver, heldReceiver) && look.Receiver.CanReceive(held))
             {
                 label = look.Receiver is Customer ? "건네기" : "넣기";
                 var receiver = look.Receiver;
@@ -375,7 +375,7 @@ namespace Dosirak.Player
                 };
             }
             if (!look.CanPlace) return null;
-            label = "내려놓기";
+            label = pack ? "통째로 내려놓기" : "내려놓기";
             placing = held;
             var pose = look.PlacePose;
             return () =>
