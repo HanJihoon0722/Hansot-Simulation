@@ -13,9 +13,16 @@ MonoBehaviour:
   m_Name: ID_ChickenSliced
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Data.ItemData
   displayName: "\uCE58\uD0A8 \uC2AC\uB77C\uC774\uC2A4"
-  mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
-  scale: {x: 0.12, y: 0.02, z: 0.12}
+  mesh: {fileID: 5302921057201347548, guid: 2f8e4555889b71d40bdef25d806f2f12, type: 3}
+  meshVariants:
+  - {fileID: 5302921057201347548, guid: 2f8e4555889b71d40bdef25d806f2f12, type: 3}
+  - {fileID: 4846910713264002085, guid: 2f8e4555889b71d40bdef25d806f2f12, type: 3}
+  - {fileID: -1456655650383581322, guid: 2f8e4555889b71d40bdef25d806f2f12, type: 3}
+  scale: {x: 1, y: 1, z: 1}
   color: {r: 1, g: 1, b: 1, a: 1}
+  materials:
+  - {fileID: 2100000, guid: 60fb9040307c3fd45b0aa12b2e9c1139, type: 2}
+  - {fileID: 2100000, guid: 7d81b1bef8082ce4cbeaa6157985562a, type: 2}
   usesTemperature: 1
   startsHot: 0
   holdSeconds: 60
@@ -23,3 +30,4 @@ MonoBehaviour:
   cookProfile: {fileID: 0}
   slicedResult: {fileID: 0}
   perBag: 1
+  finish: {fileID: 0}

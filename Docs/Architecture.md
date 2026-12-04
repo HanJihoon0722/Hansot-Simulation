@@ -1,6 +1,6 @@
 # 코드 구조 (Architecture)
 
-> 상태: v0.12. `PieceContainer`에 흩어 담기(`scatter`, `scatterHeight`, `randomYaw`, `tilt`)와 용기 안 크기(`pieceScale`)를 넣었다. v0.11에서 튀김류 공통 구조(`ItemData` 메시 변형, `CookProfileData` 단계별 머티리얼)를 넣었다.
+> 상태: v0.13. 치킨 슬라이서 기계(`ChickenSlicer`)와 공용 밧드를 넣었다. 새 인터페이스와 SO 종류는 없다. v0.12에서 `PieceContainer`에 흩어 담기(`scatter`, `scatterHeight`, `randomYaw`, `tilt`)와 용기 안 크기(`pieceScale`)를 넣었다. v0.11에서 튀김류 공통 구조(`ItemData` 메시 변형, `CookProfileData` 단계별 머티리얼)를 넣었다.
 > 새 인터페이스나 SO 종류를 추가할 때는 이 문서를 먼저 고치고 사용자에게 알린다.
 
 ---
@@ -40,7 +40,7 @@
 | 이름 | 역할 | 구현 |
 |---|---|---|
 | `IPieceSource` | 왼쪽 클릭으로 1개를 꺼내 준다. 다음에 나올 종류(`NextKind`)를 알려 주고, 도구가 필요하면 도구를 확인한다. 꺼낸 것을 다시 받는 것(`CanReturn`, `Return`)도 맡는다 | `PieceContainer`, `PieceDispenser`(지단 통, 뚜껑 더미, 보울 더미, 봉투 더미, 밥솥 등), `Slicer`(완료된 것) |
-| `IItemReceiver` | 손에 든 물건이나 낱개를 받을 수 있는지 판정하고 받는다 | `PieceContainer`, `FryerSlot`, `WarmerSlot`, `CardboardBox`(봉지), `Slicer`, `BowlContainer`, `BagContainer`, `Customer` |
+| `IItemReceiver` | 손에 든 물건이나 낱개를 받을 수 있는지 판정하고 받는다 | `PieceContainer`, `FryerSlot`, `WarmerSlot`, `CardboardBox`(봉지), `Slicer`, `ChickenSlicer`(밧드, 치킨), `BowlContainer`, `BagContainer`, `Customer` |
 | `IInteractable` | E 키로 기구를 조작한다. 프롬프트 문구(`UseLabel`)를 가진다. 문구가 비어 있으면 지금은 조작할 수 없다 | `FryerSlot`(바구니 내리기와 올리기), `CardboardBox`(상자 열기와 닫기), `ShopTerminal`(구매 창 열기), `DeliveryBox`(상자 풀기) |
 
 - v0.4에서 `IGrabbable`을 지웠다. 손 동작이 왼쪽 클릭 기본으로 바뀌면서, 놓여 있는 물건을 드는 일은 `Item`을 직접 보고 처리하면 충분해졌다. 보울 더미, 봉투 더미도 왼쪽 클릭으로 1개씩 꺼내므로 `PieceDispenser`가 맡는다. 예전 `Dispenser`도 지웠다.
@@ -73,6 +73,7 @@
 
 - `Item`이 익힘 시간(`CookSeconds`)과 온도(`Temperature`, 0~1)를 가진다.
 - 슬라이스처럼 종류가 바뀌어도(`ChangeData`) 익힘과 온도는 유지된다. 조리 프로필도 새 종류에 프로필이 없으면 그대로 남아, 썬 치킨도 같은 익힘 머티리얼을 쓴다.
+- 프로필이 있는 물건의 `materials`가 2개 이상이면, 익힘 머티리얼은 첫 서브메시(튀김옷)에만 쓰고 나머지 서브메시는 `materials`를 그대로 쓴다. 썬 치킨은 튀김옷이 익힘 색을 따르고 속살 단면은 늘 같은 머티리얼이다.
 - 익힘 색은 단계 안에서는 그대로이고, 단계가 바뀌는 순간 `blendSeconds`(0.3초) 동안 이전 단계 머티리얼에서 새 단계 머티리얼로 섞어 바뀐다. 서서히 바뀌면 겉모습으로 익은 때를 알 수 없기 때문이다. 섞는 동안만 머티리얼 인스턴스를 쓰고, 끝나면 공유 머티리얼로 돌아간다.
 - 온도는 조리 직후 1이고, `holdSeconds`(60초) 동안 유지된 뒤 `coolPerSecond`(초당 0.05, 약 20초에 0)씩 떨어진다.
 - `Item.KeepWarm`이 켜져 있으면 온도가 떨어지지 않는다. `WarmerSlot`이 트레이를 받으면 트레이 안의 낱개 전부에 켠다.
@@ -82,6 +83,12 @@
 - 낱개는 용기(`PieceContainer`) 안에 있는 동안 충돌체가 꺼진다. 시선은 용기에 맞고, 용기가 꺼내기와 넣기를 처리한다.
 - 손은 "물건 1개" 또는 "낱개 최대 3개" 중 하나만 든다. 낱개를 들고 왼쪽 클릭을 하면, 바라보는 대상이 그 낱개를 꺼낸 곳일 때만 더 꺼내고 아니면 넣거나 1개 내려놓는다.
 - `PieceContainer.takeByHand`가 켜진 용기(가라아게 봉지, 튀김 바구니, 워머 트레이)만 오른쪽 클릭으로 통째로 든다. 꺼져 있는 주걱은 왼쪽 클릭으로 든다.
+- `ChickenSlicer`는 Main 씬의 치킨 슬라이서 기계다. PoC 씬의 `Slicer`는 그대로 둔다.
+  - E(`IInteractable`)로 전원을 켜고 끈다. 켜져 있는 동안 칼날 드럼 2개가 돈다.
+  - 아래 받침판에 공용 밧드(`ID_GNPan`)를 하나 받는다. 밧드는 `PieceContainer`(`takeByHand`)를 가진 `Item`이라 오른쪽 클릭으로 통째로 꺼낸다.
+  - 켜져 있고, 밧드가 있고, 밧드에 자리가 있고, 자르는 중이 아닐 때만 치킨(`slicedResult`가 있는 낱개)을 받는다. 한 번에 1개다.
+  - 받은 치킨은 투입구에 넣고 누름대가 내려가며 `sliceSeconds` 뒤 `ChangeData`로 슬라이스가 되어 밧드에 담긴다.
+  - 공용 밧드는 튀김과 슬라이스를 함께 담는 용도로 쓸 예정이다. 지금은 `capacity` 5(슬라이스 5인분)로 고정했다. 종류마다 최대량이 달라야 하면 그때 정한다.
 - `FryerSlot`이 바구니를 받으면 바구니의 `Item.Home`에 자기를 적어 둔다. 바구니 내용물을 워머로 전부 옮기면 바구니가 `Home`으로 돌아간다.
 - 만족도는 `Customer`가 봉투 안의 완성 메뉴를 보고 계산한다. 익힘, 온도, 포장 정확도에 가중치를 곱해 별 1~5개로 바꾼다.
 

@@ -165,15 +165,29 @@ namespace Dosirak.Cooking
             {
                 if (blendMaterial != null) Destroy(blendMaterial);
                 blendMaterial = null;
-                meshRenderer.sharedMaterial = to;
+                SetCookedMaterial(to);
                 return;
             }
             if (blendMaterial == null)
             {
                 blendMaterial = new Material(to);
-                meshRenderer.sharedMaterial = blendMaterial;
+                SetCookedMaterial(blendMaterial);
             }
             blendMaterial.Lerp(from, to, blend);
+        }
+
+        // 익힘 머티리얼은 첫 서브메시(튀김옷)에만 쓴다. 썬 치킨의 속살 단면처럼 나머지 서브메시는 data.Materials를 그대로 쓴다.
+        private void SetCookedMaterial(Material cooked)
+        {
+            var mats = data.Materials;
+            if (mats == null || mats.Length < 2)
+            {
+                meshRenderer.sharedMaterial = cooked;
+                return;
+            }
+            var result = (Material[])mats.Clone();
+            result[0] = cooked;
+            meshRenderer.sharedMaterials = result;
         }
 
         private void OnDestroy()
