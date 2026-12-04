@@ -25,7 +25,7 @@ namespace Dosirak.Cooking
         [Tooltip("튀김 1개를 넣고 바구니를 내릴 때마다 더러워지는 양. 1이 되면 바구니를 내릴 수 없다.")]
         [SerializeField] private float dirtPerPiece = 0.01f;
         [Tooltip("기름 색. 알파가 낮으면 잠긴 튀김의 익는 색이 비쳐 보인다.")]
-        [SerializeField] private Color cleanColor = new Color(0.85f, 0.62f, 0.18f, 0.55f);
+        [SerializeField] private Color cleanColor = new Color(1f, 0.86f, 0.42f, 0.2f);
         [SerializeField] private Color dirtyColor = new Color(0.22f, 0.11f, 0.04f, 0.9f);
         [Tooltip("배유 밸브를 열 때 돌리는 각도(도). 수평이 닫힘이고 아래를 향하면 열림이다.")]
         [SerializeField] private float valveOpenAngle = 90f;

@@ -45,7 +45,14 @@ namespace Dosirak.Cooking
         // 흩트리는 값은 칸 번호로 정해진다. 꺼내고 넣어도 남은 낱개는 제자리에 있다.
         private int scatterSeed;
 
-        private void Awake() => scatterSeed = Random.Range(0, int.MaxValue / 2);
+        // 있으면 그 종류(썬 치킨)를 낱개 조각 더미로 보인다 (공용 밧드).
+        private PiecePile pile;
+
+        private void Awake()
+        {
+            scatterSeed = Random.Range(0, int.MaxValue / 2);
+            pile = GetComponent<PiecePile>();
+        }
 
         public IReadOnlyList<Item> Pieces => pieces;
         public bool TakeByHand => takeByHand;
@@ -108,6 +115,7 @@ namespace Dosirak.Cooking
             item.KeepWarm = false;
             item.transform.localScale = Vector3.one;
             item.ShowAll();
+            RefreshPile();
             return item;
         }
 
@@ -168,6 +176,17 @@ namespace Dosirak.Cooking
                 t.localRotation = rotation;
                 t.localScale = Vector3.one * pieceScale;
             }
+            RefreshPile();
+        }
+
+        // 조각 더미로 보이는 종류면 물건은 숨기고 더미를 개수에 맞춘다.
+        private void RefreshPile()
+        {
+            if (pile == null) return;
+            var asPile = pile.Handles(Kind);
+            if (asPile)
+                foreach (var item in pieces) item.HideAll();
+            pile.Show(asPile ? pieces : System.Array.Empty<Item>());
         }
 
         // -range에서 range 사이의 값.

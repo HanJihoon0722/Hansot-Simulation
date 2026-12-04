@@ -10,6 +10,11 @@ namespace Dosirak.Cooking
     {
         [SerializeField] private ItemData data;
         [SerializeField] private Transform visual;
+        [Tooltip("켜져 있으면 프리팹에 정한 충돌 상자를 그대로 쓴다. 꺼져 있으면 모델 크기로 맞춘다. 손잡이를 빼고 몸통만 잡는 튀김 바구니에 쓴다.")]
+        [SerializeField] private bool keepBox;
+        [Tooltip("손에 들 때 손 위치에서 더 옮기는 거리(m)와 돌리는 각도(도). 튀김 바구니는 손잡이가 몸 쪽으로 오게 180도 돌리고 앞으로 민다.")]
+        [SerializeField] private Vector3 holdOffset;
+        [SerializeField] private float holdYaw;
 
         private BoxCollider box;
         private MeshFilter meshFilter;
@@ -75,8 +80,8 @@ namespace Dosirak.Cooking
         public void Hold(Transform holdPoint)
         {
             transform.SetParent(holdPoint, false);
-            transform.localPosition = Vector3.zero;
-            transform.localRotation = Quaternion.identity;
+            transform.localPosition = holdOffset;
+            transform.localRotation = Quaternion.Euler(0f, holdYaw, 0f);
             box.enabled = false;
         }
 
@@ -136,9 +141,12 @@ namespace Dosirak.Cooking
             var mesh = itemData.PickMesh();
             meshFilter.sharedMesh = mesh;
             visual.localScale = itemData.Scale;
-            var bounds = mesh.bounds;
-            box.center = Vector3.Scale(bounds.center, itemData.Scale);
-            box.size = Vector3.Scale(bounds.size, itemData.Scale);
+            if (!keepBox)
+            {
+                var bounds = mesh.bounds;
+                box.center = Vector3.Scale(bounds.center, itemData.Scale);
+                box.size = Vector3.Scale(bounds.size, itemData.Scale);
+            }
             shownDoneness = Doneness;
             blend = 1f;
             RefreshLook();

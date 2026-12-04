@@ -54,8 +54,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.256, y: 0.32036287, z: 0.71706694}
-  m_Center: {x: 0, y: 0.16018143, z: 0.13103348}
+  m_Size: {x: 0.256, y: 0.21, z: 0.4}
+  m_Center: {x: 0, y: 0.105, z: 0}
 --- !u!114 &2634262860153446116
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -70,6 +70,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Cooking.Item
   data: {fileID: 11400000, guid: 2f109c99e93fefa49abe010451795b1d, type: 2}
   visual: {fileID: 2534513095463676754}
+  keepBox: 1
+  holdOffset: {x: 0, y: 0, z: 0.2}
+  holdYaw: 180
 --- !u!114 &1531958197327987511
 MonoBehaviour:
   m_ObjectHideFlags: 0
