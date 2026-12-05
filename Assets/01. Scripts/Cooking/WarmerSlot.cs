@@ -20,6 +20,8 @@ namespace Dosirak.Cooking
         private PieceContainer contents;
 
         public PieceContainer Contents => contents;
+        // 용기가 들어가 놓이는 자리. 넣기 전에 반투명 미리보기를 이 자리에 띄운다.
+        public Pose SocketPose => new Pose(socket.position, socket.rotation);
 
         // Item.Awake가 끝난 뒤에 넣어야 해서 Start에서 처리한다.
         private void Start()

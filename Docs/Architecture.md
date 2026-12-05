@@ -1,6 +1,6 @@
 # 코드 구조 (Architecture)
 
-> 상태: v0.16. 워머가 밧드를 받아 천천히 데우고, 다 식은 음식이 얼어붙는 `Item.Frozen`과 오른쪽 음식 상태 패널(`FoodStatusPanel`)을 넣었다. 새 인터페이스와 SO 종류는 없다. v0.15에서 밧드의 썬 치킨을 낱개 조각 더미로 보이는 `PiecePile`과, `Item`의 충돌 상자 고정(`keepBox`)과 드는 자세(`holdOffset`, `holdYaw`)를 넣었다. 새 인터페이스와 SO 종류는 없다. v0.14에서 튀김기 기름(`FryerOil`, `FryerValve`)과 식용유 통(`OilCan`)을 넣었다. 새 인터페이스와 SO 종류는 없다. v0.13에서 치킨 슬라이서 기계(`ChickenSlicer`)와 공용 밧드를 넣었다. v0.12에서 `PieceContainer`에 흩어 담기(`scatter`, `scatterHeight`, `randomYaw`, `tilt`)와 용기 안 크기(`pieceScale`)를 넣었다. v0.11에서 튀김류 공통 구조(`ItemData` 메시 변형, `CookProfileData` 단계별 머티리얼)를 넣었다.
+> 상태: v0.17. `ItemData.icon`, `CookProfileData.gaugeSeconds`, 바구니 천천히 내리기(`FryerSlot.lowerSeconds`), 워머 칸 미리보기와 왼쪽 클릭 넣기, 튀김 진행 게이지를 넣었다. 새 인터페이스와 SO 종류는 없다. v0.16에서 워머가 밧드를 받아 천천히 데우고, 다 식은 음식이 얼어붙는 `Item.Frozen`과 오른쪽 음식 상태 패널(`FoodStatusPanel`)을 넣었다. 새 인터페이스와 SO 종류는 없다. v0.15에서 밧드의 썬 치킨을 낱개 조각 더미로 보이는 `PiecePile`과, `Item`의 충돌 상자 고정(`keepBox`)과 드는 자세(`holdOffset`, `holdYaw`)를 넣었다. 새 인터페이스와 SO 종류는 없다. v0.14에서 튀김기 기름(`FryerOil`, `FryerValve`)과 식용유 통(`OilCan`)을 넣었다. 새 인터페이스와 SO 종류는 없다. v0.13에서 치킨 슬라이서 기계(`ChickenSlicer`)와 공용 밧드를 넣었다. v0.12에서 `PieceContainer`에 흩어 담기(`scatter`, `scatterHeight`, `randomYaw`, `tilt`)와 용기 안 크기(`pieceScale`)를 넣었다. v0.11에서 튀김류 공통 구조(`ItemData` 메시 변형, `CookProfileData` 단계별 머티리얼)를 넣었다.
 > 새 인터페이스나 SO 종류를 추가할 때는 이 문서를 먼저 고치고 사용자에게 알린다.
 
 ---
@@ -53,8 +53,8 @@
 
 | 이름 | 담는 값 |
 |---|---|
-| `ItemData` | 이름, 메시, 메시 변형 목록(`meshVariants`), 크기, 색, 머티리얼 목록(`materials`), 온도 사용 여부, 조리 직후 뜨거운지, 온도 유지 시간과 식는 속도, 조리 프로필, 슬라이스 결과, 1봉지 개수(`perBag`) |
-| `CookProfileData` | 적당함 시작 시간, 탐 시작 시간, 익힘 단계별 머티리얼 3개(덜 익음, 잘 익음, 탐), 머티리얼이 없을 때 쓰는 단계별 색 3개, 단계가 바뀔 때 섞는 시간(`blendSeconds`) |
+| `ItemData` | 이름, 메시, 메시 변형 목록(`meshVariants`), 크기, 색, 머티리얼 목록(`materials`), 온도 사용 여부, 조리 직후 뜨거운지, 온도 유지 시간과 식는 속도, 조리 프로필, 슬라이스 결과, 1봉지 개수(`perBag`), 음식 상태 패널 아이콘(`icon`) |
+| `CookProfileData` | 적당함 시작 시간, 탐 시작 시간, 익힘 단계별 머티리얼 3개(덜 익음, 잘 익음, 탐), 머티리얼이 없을 때 쓰는 단계별 색 3개, 단계가 바뀔 때 섞는 시간(`blendSeconds`), 튀김 진행 게이지가 가득 차는 시간(`gaugeSeconds`) |
 | `MenuData` | 메뉴 이름, 담는 순서, 포장 구성(물건과 개수) |
 
 - 뼈대의 `IngredientData`는 `ItemData`로 바꿨다. 수저, 물티슈, 뚜껑, 용기도 같은 구조로 다루기 때문이다.
@@ -81,6 +81,8 @@
 - 얼어붙으면 `Item`이 지금 머티리얼을 인스턴스로 복사해 `_BaseColor`를 `frostTint`로 `frostAmount`만큼 섞고, 매끈함(`frostSmoothness`)과 서리빛 발광(`frostGlow`)을 준다. 모델 꼭짓점 중 `iceCount`곳에 얼음 조각 메시(`SM_Food_IceShard`)를 바깥 방향으로 붙인다. 꼭짓점을 읽으므로 음식 FBX는 Read/Write를 켠다. 값은 낱개 프리팹(`P_Item`)의 인스펙터에 있다.
 - `PiecePile`은 매 프레임 조각의 머티리얼을 물건 머티리얼과 맞춰, 밧드에 담긴 채 얼어붙은 썬 치킨도 서리빛으로 바뀐다. 조각에는 얼음 조각을 붙이지 않는다.
 - 얼어붙은 음식은 `rejectFrozen`이 켜진 용기(튀김 바구니)와 워머 칸에 든 용기가 받지 않는다. `FryerSlot`은 얼어붙은 것이 든 바구니를 내리지 않는다. `ChickenSlicer`와 `Slicer`는 얼어붙은 치킨을 받지 않는다. `WarmerSlot`은 얼어붙은 것이나 잘 익지 않은 것이 하나라도 든 용기를 받지 않는다(`PieceContainer.HasFrozen`, `AllGood`).
+- `FryerSlot`은 바구니를 `lowerSeconds`(0.8초)에 걸쳐 내린다. 내린 정도를 일정하게 옮기고 깊이는 그 제곱이라 내릴 때는 천천히 출발한다(Ease In). 끝까지 내려간 뒤부터 익힌다.
+- 밧드를 들고 워머 칸을 보면 `PlayerInteractor`가 칸의 `SocketPose`에 내려놓기 미리보기를 띄우고, 왼쪽 클릭(넣기)과 오른쪽 클릭(통째로 넣기) 모두 칸에 넣는다. 식용유 통은 오른쪽 클릭으로도 들고 내려놓는다.
 - 워머 칸은 비어 있을 때만 칸 상자(`emptyHitBox`)로 시선을 받고, 밧드가 들어오면 그 상자를 꺼서 밧드를 직접 집게 한다. 워머 몸통은 아래 받침과 위 덮개 상자만 둔다.
 - `PieceContainer`는 낱개를 `columns`열 격자로 깐다. 좌우 간격은 `spacing`, 앞뒤 간격은 `rowSpacing`(0이면 `spacing`)이다. `perLayer`가 0보다 크면 한 층에 그 개수씩 깔고 `layerHeight`씩 위로 쌓는다. 가라아게 봉지는 `hidePieces`를 끄고 한 층에 6개씩 담아, 투명 창으로 남은 개수가 보인다.
 - 흩어 담기 값이 있으면 칸마다 위치(`scatter`, `scatterHeight`), 방향(`randomYaw`), 기울기(`tilt`)를 무작위로 흐트러뜨려 정갈한 격자로 보이지 않게 한다. 무작위 값은 용기마다 정한 씨앗과 칸 번호로 정해서, 낱개를 꺼내도 남은 것이 흔들리지 않는다.
@@ -259,7 +261,7 @@ GDD 7장 "PC 구매와 택배"의 구조다. 새 인터페이스는 만들지 �
 - 화면 안내 문구의 키 이름은 액션 바인딩에서 읽어 온다. 키를 바꾸면 안내도 같이 바뀐다.
 - 이동 수치(걷기, 달리기, 앉아 걷기 속도, 점프 높이, 서 있는 키와 앉은 키, 눈높이)는 `PlayerController` 인스펙터 값이다.
 - 메인 씬은 `PlayerHud`가 조준점과 안내 문구를 TMP(배민 주아체)로 보여 준다.
-- `FoodStatusPanel`이 화면 오른쪽에 음식 이름, 체온계, 온도, 익힘을 보여 준다. 조준한 물건이 온도를 쓰는 음식이나 그 음식이 든 용기면 그것을, 아니면 손에 든 것을 보인다. 용기는 담긴 것 중 가장 차가운 것의 온도와 개수를 보인다. 체온계는 아래 파랑에서 위 빨강으로 가는 그림(`T_UI_ThermoGradient`)을 아래부터 온도만큼 채운다. 점수는 보여 주지 않는다. 점수 계산은 `Customer` 한 곳에만 둔다. PoC 씬은 그대로 `PoCHud`(IMGUI)를 쓴다.
+- `FoodStatusPanel`이 화면 오른쪽에 음식 이름, 체온계, 온도, 익힘을 보여 준다. 조준한 물건이 온도를 쓰는 음식이나 그 음식이 든 용기면 그것을, 아니면 손에 든 것을 보인다. 용기는 담긴 것 중 가장 차가운 것의 온도와 개수를 보인다. 체온계는 아래 파랑에서 위 빨강으로 가는 그림(`T_UI_ThermoGradient`)을 아래부터 온도만큼 채운다. 점수는 보여 주지 않는다. 점수 계산은 `Customer` 한 곳에만 둔다. 담긴 종류의 `ItemData.icon`을 이름 옆에 보인다. 튀김기(`FryerSlot`)에 걸린 바구니는 온도 묶음 대신 튀김 진행 게이지 묶음을 보인다. 게이지는 담긴 것의 평균 `CookSeconds`를 `gaugeSeconds`로 나눈 값이고, `goodFrom`과 `burntFrom` 자리에 선만 긋는다. 익힘 글씨는 쓰지 않는다. PoC 씬은 그대로 `PoCHud`(IMGUI)를 쓴다.
 
 ---
 

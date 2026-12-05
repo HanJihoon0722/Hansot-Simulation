@@ -11,12 +11,16 @@ namespace Dosirak.Cooking
         [SerializeField] private Transform socket;
         [SerializeField] private Item startingBasket;
         [SerializeField] private float lowerDepth = 0.2f;
+        [Tooltip("바구니를 끝까지 내리거나 올리는 데 걸리는 시간(초). 내릴 때는 천천히 출발해 점점 빨라진다(Ease In).")]
+        [SerializeField] private float lowerSeconds = 0.8f;
         [Tooltip("이 칸이 걸린 기름통. 비워 두면 기름 없이 튀긴다 (PoC 씬).")]
         [SerializeField] private FryerOil oil;
 
         private Item basket;
         private PieceContainer contents;
         private Vector3 raisedPosition;
+        // 0이면 다 올라갔고 1이면 다 내려갔다.
+        private float lowered;
 
         public bool IsLowered { get; private set; }
         public PieceContainer Contents => contents;
@@ -34,8 +38,16 @@ namespace Dosirak.Cooking
         private void Update()
         {
             if (basket != null && basket.transform.parent != socket) Release();
+            // 내린 정도를 일정한 빠르기로 옮기고 제곱으로 깊이를 정한다. 내릴 때는 천천히 출발하고, 올릴 때는 빠르게 출발해 위에서 멈춘다.
+            var goal = IsLowered ? 1f : 0f;
+            if (lowered != goal)
+            {
+                lowered = Mathf.MoveTowards(lowered, goal, lowerSeconds > 0f ? Time.deltaTime / lowerSeconds : 1f);
+                socket.localPosition = raisedPosition + Vector3.down * (lowerDepth * lowered * lowered);
+            }
             // 내린 뒤에 기름을 빼면 더 익지 않는다.
-            if (IsLowered && (oil == null || oil.HasOil)) contents.Cook(Time.deltaTime);
+            // 끝까지 내려가 기름에 잠긴 뒤부터 익는다.
+            if (IsLowered && lowered >= 1f && (oil == null || oil.HasOil)) contents.Cook(Time.deltaTime);
         }
 
         // 방금 꺼낸 자기 바구니는 Update 전이라도 다시 받는다.
@@ -56,7 +68,6 @@ namespace Dosirak.Cooking
             IsLowered = !IsLowered;
             // 넣은 튀김 개수만큼 기름이 더러워진다.
             if (IsLowered && oil != null) oil.AddDirt(contents.Count);
-            socket.localPosition = raisedPosition + Vector3.down * (IsLowered ? lowerDepth : 0f);
             // 기름에 잠긴 동안은 바구니를 집을 수 없다.
             basket.SetHittable(!IsLowered);
         }
@@ -66,6 +77,7 @@ namespace Dosirak.Cooking
             basket = null;
             contents = null;
             IsLowered = false;
+            lowered = 0f;
             socket.localPosition = raisedPosition;
         }
     }

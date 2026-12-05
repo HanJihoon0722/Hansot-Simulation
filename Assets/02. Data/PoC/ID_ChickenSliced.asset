@@ -23,6 +23,7 @@ MonoBehaviour:
   materials:
   - {fileID: 2100000, guid: 60fb9040307c3fd45b0aa12b2e9c1139, type: 2}
   - {fileID: 2100000, guid: 7d81b1bef8082ce4cbeaa6157985562a, type: 2}
+  icon: {fileID: 2800000, guid: ea4ba8d47ed4e2c4eb3155d1d3a95cc2, type: 3}
   usesTemperature: 1
   startsHot: 0
   holdSeconds: 60

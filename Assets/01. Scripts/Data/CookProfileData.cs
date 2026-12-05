@@ -10,6 +10,8 @@ namespace Dosirak.Data
     {
         [SerializeField] private float goodFrom = 6f;
         [SerializeField] private float burntFrom = 12f;
+        [Tooltip("튀김 진행 게이지가 가득 차는 시간(초). 게이지에는 goodFrom과 burntFrom 자리에 선만 긋는다.")]
+        [SerializeField] private float gaugeSeconds = 20f;
         [Tooltip("익힘 단계가 바뀌는 순간 이전 단계 겉모습에서 새 단계로 섞는 시간(초). 단계 안에서는 겉모습이 바뀌지 않는다.")]
         [SerializeField] private float blendSeconds = 0.3f;
         [Tooltip("단계별 머티리얼. 비어 있으면 아래 단계별 색을 쓴다.")]
@@ -21,6 +23,9 @@ namespace Dosirak.Data
         [SerializeField] private Color burntColor = new Color(0.25f, 0.15f, 0.08f);
 
         public float BlendSeconds => blendSeconds;
+        public float GoodFrom => goodFrom;
+        public float BurntFrom => burntFrom;
+        public float GaugeSeconds => gaugeSeconds;
 
         public Doneness Evaluate(float cookSeconds)
         {

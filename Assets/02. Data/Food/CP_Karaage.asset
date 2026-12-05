@@ -12,8 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 004b8afa0776eee42be007c77799d68a, type: 3}
   m_Name: CP_Karaage
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Data.CookProfileData
-  goodFrom: 6
-  burntFrom: 12
+  goodFrom: 10
+  burntFrom: 16
+  gaugeSeconds: 20
   blendSeconds: 0.3
   rawMaterial: {fileID: 2100000, guid: e3e3f5a9280c4ee49a157d541f681aa7, type: 2}
   goodMaterial: {fileID: 2100000, guid: 60fb9040307c3fd45b0aa12b2e9c1139, type: 2}

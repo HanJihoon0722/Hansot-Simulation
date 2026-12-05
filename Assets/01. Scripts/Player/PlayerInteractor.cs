@@ -46,6 +46,9 @@ namespace Dosirak.Player
         private readonly List<string> promptParts = new List<string>();
         // 이번 프레임에 내려놓기 동작이 잡힌 물건. 미리보기를 보여 줄 대상이다.
         private Item placing;
+        // 켜져 있으면 미리보기를 놓을 면 대신 칸 자리(slotPose)에 띄운다 (밧드를 워머 칸에 넣을 때).
+        private bool slotPreview;
+        private Pose slotPose;
         // 식용유 통을 붓고 있는 튀김기와 누르고 있던 시간.
         private FryerOil pouringInto;
         private float pourTimer;
@@ -106,6 +109,7 @@ namespace Dosirak.Player
         private bool Refresh(out Pose placePose)
         {
             placePose = default;
+            slotPreview = false;
             Target = null;
             Prompt = "";
             if (!controller.IsActive) return false;
@@ -138,6 +142,7 @@ namespace Dosirak.Player
             var wholeAction = PlanWhole(look, out var wholeLabel);
             var useAction = PlanUse(look, out var useLabel);
             var movable = PlanCarry(look);
+            if (slotPreview) placePose = slotPose;
 
             promptParts.Clear();
             if (pourTarget != null) promptParts.Add($"[{hand.GetBindingDisplayString()} 길게] 기름 붓기");
@@ -370,6 +375,17 @@ namespace Dosirak.Player
             var heldContainer = held.GetComponent<PieceContainer>();
             var heldReceiver = held.GetComponent<IItemReceiver>();
 
+            // 밧드를 들고 워머 칸을 보면 왼쪽 클릭으로도 통째로 넣는다.
+            if (look.Receiver is WarmerSlot warmer && warmer.CanReceive(held))
+            {
+                label = "넣기";
+                PreviewAtSlot(held, warmer.SocketPose);
+                return () =>
+                {
+                    HeldWhole = null;
+                    warmer.Receive(held);
+                };
+            }
             // 든 용기 안의 것을 대상에 1개 넣는다 (봉지에서 바구니로, 주걱에서 보울로).
             if (heldContainer != null && heldContainer.Last != null && look.Receiver != null
                 && !ReferenceEquals(look.Receiver, heldContainer) && look.Receiver.CanReceive(heldContainer.Last))
@@ -439,6 +455,13 @@ namespace Dosirak.Player
                     var movable = look.Movable;
                     return () => carrier.PickUp(movable);
                 }
+                // 식용유 통은 오른쪽 클릭으로도 든다.
+                if (look.Item != null && look.Item.TryGetComponent<OilCan>(out _))
+                {
+                    label = "들기";
+                    var can = look.Item;
+                    return () => HoldWhole(can);
+                }
                 if (look.Item == null || !IsPack(look.Item)) return null;
                 label = "통째로 들기";
                 var item = look.Item;
@@ -470,12 +493,25 @@ namespace Dosirak.Player
             }
 
             var held = HeldWhole;
-            if (!IsPack(held)) return null;
+            if (!IsPack(held))
+            {
+                // 식용유 통은 오른쪽 클릭으로도 내려놓는다.
+                if (!held.TryGetComponent<OilCan>(out _) || !look.CanPlace) return null;
+                label = "내려놓기";
+                placing = held;
+                var canPose = look.PlacePose;
+                return () =>
+                {
+                    HeldWhole = null;
+                    held.PlaceAt(canPose);
+                };
+            }
             var heldContainer = held.GetComponent<PieceContainer>();
             if (look.Receiver != null && !ReferenceEquals(look.Receiver, heldContainer) && look.Receiver.CanReceive(held))
             {
                 label = "통째로 넣기";
                 var receiver = look.Receiver;
+                if (receiver is WarmerSlot slot) PreviewAtSlot(held, slot.SocketPose);
                 return () =>
                 {
                     HeldWhole = null;
@@ -504,6 +540,14 @@ namespace Dosirak.Player
                 HeldWhole = null;
                 held.PlaceAt(pose);
             };
+        }
+
+        // 넣기 전에 칸 자리에 반투명 미리보기를 띄운다.
+        private void PreviewAtSlot(Item held, Pose pose)
+        {
+            placing = held;
+            slotPreview = true;
+            slotPose = pose;
         }
 
         // 하나씩 꺼낼 수 있는 용기(봉지, 바구니, 트레이)인지.

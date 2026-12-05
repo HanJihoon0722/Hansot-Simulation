@@ -22,6 +22,8 @@ MonoBehaviour:
   - {fileID: -650389016141689397, guid: 1877345c1f7934b40b71b9eb0bd248b3, type: 3}
   scale: {x: 1, y: 1, z: 1}
   color: {r: 1, g: 1, b: 1, a: 1}
+  materials: []
+  icon: {fileID: 2800000, guid: ba938ccc5f4ea7242b616b998cfa0927, type: 3}
   usesTemperature: 1
   startsHot: 0
   holdSeconds: 60
