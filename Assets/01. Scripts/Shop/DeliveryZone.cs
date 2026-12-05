@@ -1,9 +1,8 @@
-﻿// 산 물건을 잠깐 뒤 뒷마당 택배 존의 빈자리에 택배 상자로 내려놓는 컴포넌트. 상자에 상품 아이콘을 붙인다
+﻿// 산 물건을 잠깐 뒤 뒷마당 택배 존의 빈자리에 택배 상자로 내려놓는 컴포넌트. 내용물은 상자를 조준하면 오른쪽 패널에 보인다
 using System.Collections.Generic;
 using Dosirak.Cooking;
 using Dosirak.Data;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 namespace Dosirak.Shop
 {
@@ -17,8 +16,6 @@ namespace Dosirak.Shop
         [SerializeField] private float searchStep = 0.1f;
         [SerializeField] private float gap = 0.05f;
         [SerializeField] private DeliveryBox fixtureBoxPrefab;
-        // 상자 면에 붙이는 아이콘 크기(면의 짧은 변에 대한 비율).
-        [SerializeField, Range(0.1f, 1f)] private float iconScale = 0.7f;
 
         private struct Pending
         {
@@ -27,8 +24,6 @@ namespace Dosirak.Shop
         }
 
         private readonly List<Pending> pending = new List<Pending>();
-        private readonly Dictionary<Texture2D, Material> iconMaterials = new Dictionary<Texture2D, Material>();
-        private Mesh quadMesh;
 
         public void Order(ShopItemData item) =>
             pending.Add(new Pending { Item = item, ArriveTime = Time.time + deliverySeconds });
@@ -49,16 +44,15 @@ namespace Dosirak.Shop
             {
                 var box = Instantiate(fixtureBoxPrefab);
                 box.Init(item);
-                return Settle(box.gameObject, box.Size, item.Icon, true);
+                return Settle(box.gameObject, box.Size);
             }
             var bagBox = Instantiate(item.BagBox);
-            bagBox.Init(item.BagPrefab, item.BagKind, item.FillKind, item.PiecePrefab, item.BagsPerBox);
-            // 봉지 상자는 위 날개가 열리므로 윗면에는 붙이지 않는다.
-            return Settle(bagBox.gameObject, BoxSize(bagBox.transform), item.Icon, false);
+            bagBox.Init(item.BagPrefab, item.BagKind, item.FillKind, item.PiecePrefab, item.BagsPerBox, item.DisplayName, item.Icon);
+            return Settle(bagBox.gameObject, BoxSize(bagBox.transform));
         }
 
-        // 빈자리를 찾아 상자를 놓고 아이콘을 붙인다. 자리가 없으면 상자를 없애고 false.
-        private bool Settle(GameObject box, Vector3 boxSize, Texture2D icon, bool iconOnTop)
+        // 빈자리를 찾아 상자를 놓는다. 자리가 없으면 상자를 없애고 false.
+        private bool Settle(GameObject box, Vector3 boxSize)
         {
             box.SetActive(false);
             if (!TryFindSpot(boxSize, out var position))
@@ -67,7 +61,6 @@ namespace Dosirak.Shop
                 return false;
             }
             box.transform.SetPositionAndRotation(position, transform.rotation);
-            if (icon != null) AttachIcons(box.transform, boxSize, icon, iconOnTop);
             box.SetActive(true);
             return true;
         }
@@ -106,56 +99,6 @@ namespace Dosirak.Shop
                 bounds.Encapsulate(new Bounds(center, Vector3.Scale(c.size, c.transform.lossyScale)));
             }
             return bounds.size;
-        }
-
-        // 옆면 네 곳(과 iconOnTop이면 윗면)에 아이콘 판을 붙인다. 충돌체가 없어 시선을 막지 않는다.
-        private void AttachIcons(Transform box, Vector3 boxSize, Texture2D icon, bool iconOnTop)
-        {
-            var material = IconMaterial(icon);
-            const float offset = 0.002f;
-            var y = boxSize.y * 0.5f;
-            if (iconOnTop)
-                AddIcon(box, material, new Vector3(0f, boxSize.y + offset, 0f), Quaternion.Euler(90f, 0f, 0f), Mathf.Min(boxSize.x, boxSize.z) * iconScale);
-            var front = Mathf.Min(boxSize.x, boxSize.y) * iconScale;
-            AddIcon(box, material, new Vector3(0f, y, -boxSize.z * 0.5f - offset), Quaternion.identity, front);
-            AddIcon(box, material, new Vector3(0f, y, boxSize.z * 0.5f + offset), Quaternion.Euler(0f, 180f, 0f), front);
-            var side = Mathf.Min(boxSize.z, boxSize.y) * iconScale;
-            AddIcon(box, material, new Vector3(-boxSize.x * 0.5f - offset, y, 0f), Quaternion.Euler(0f, 90f, 0f), side);
-            AddIcon(box, material, new Vector3(boxSize.x * 0.5f + offset, y, 0f), Quaternion.Euler(0f, -90f, 0f), side);
-        }
-
-        private void AddIcon(Transform box, Material material, Vector3 localPosition, Quaternion localRotation, float length)
-        {
-            if (quadMesh == null) quadMesh = Resources.GetBuiltinResource<Mesh>("Quad.fbx");
-            var go = new GameObject("아이콘");
-            var t = go.transform;
-            t.SetParent(box, false);
-            t.localPosition = localPosition;
-            t.localRotation = localRotation;
-            t.localScale = new Vector3(length, length, 1f);
-            go.AddComponent<MeshFilter>().sharedMesh = quadMesh;
-            var r = go.AddComponent<MeshRenderer>();
-            r.sharedMaterial = material;
-            r.shadowCastingMode = ShadowCastingMode.Off;
-        }
-
-        private Material IconMaterial(Texture2D icon)
-        {
-            if (iconMaterials.TryGetValue(icon, out var material)) return material;
-            material = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
-            material.SetTexture("_BaseMap", icon);
-            // 아이콘 배경이 투명하므로 알파를 잘라 상자 색이 비치게 한다.
-            material.SetFloat("_AlphaClip", 1f);
-            material.SetFloat("_Cutoff", 0.5f);
-            material.EnableKeyword("_ALPHATEST_ON");
-            material.renderQueue = (int)RenderQueue.AlphaTest;
-            iconMaterials[icon] = material;
-            return material;
-        }
-
-        private void OnDestroy()
-        {
-            foreach (var material in iconMaterials.Values) Destroy(material);
         }
 
         private void OnDrawGizmosSelected()

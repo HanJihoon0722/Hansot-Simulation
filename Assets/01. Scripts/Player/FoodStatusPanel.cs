@@ -1,6 +1,7 @@
-// 조준한 음식(없으면 손에 든 음식)의 종류 아이콘, 온도, 익힘을 화면 오른쪽에 보여 주는 HUD 패널. 튀김기 안 바구니는 튀김 진행 게이지를 보여 준다
+// 조준한 음식(없으면 손에 든 음식)의 종류 아이콘, 온도, 익힘을 화면 오른쪽에 보여 주는 HUD 패널. 튀김기 안 바구니는 튀김 진행 게이지를, 택배 상자는 내용물 이름과 아이콘을 보여 준다
 using Dosirak.Cooking;
 using Dosirak.Data;
+using Dosirak.Interaction;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -31,12 +32,53 @@ namespace Dosirak.Player
         [SerializeField] private RectTransform goodLine;
         [SerializeField] private RectTransform burntLine;
         [SerializeField] private TMP_Text fryText;
+        [Tooltip("이름과 아이콘만 보일 때(택배 상자)의 패널 높이.")]
+        [SerializeField] private float labelHeight = 80f;
+
+        private RectTransform panelRect;
+        // 음식을 보여 줄 때의 높이. 씬에 정한 패널 높이다.
+        private float fullHeight;
+
+        private void Awake()
+        {
+            panelRect = (RectTransform)panel.transform;
+            fullHeight = panelRect.sizeDelta.y;
+        }
 
         private void LateUpdate()
         {
-            var item = controller.IsActive ? Pick() : null;
-            var show = item != null && Fill(item);
+            var show = false;
+            if (controller.IsActive)
+            {
+                var label = PickLabel();
+                if (label != null) show = FillLabel(label);
+                else
+                {
+                    var item = Pick();
+                    show = item != null && Fill(item);
+                }
+            }
             if (panel.activeSelf != show) panel.SetActive(show);
+        }
+
+        // 물건이 아닌 곳(택배 상자 벽)을 조준했고 그 위에 내용물을 알려 주는 대상이 있으면 그것.
+        private IContentsLabel PickLabel()
+        {
+            var target = interactor.Target;
+            if (target == null || target.GetComponent<Item>() != null) return null;
+            return target.GetComponentInParent<IContentsLabel>();
+        }
+
+        // 상자는 이름과 아이콘만 보여 준다.
+        private bool FillLabel(IContentsLabel label)
+        {
+            title.text = label.ContentsName;
+            icon.texture = label.ContentsIcon;
+            icon.gameObject.SetActive(label.ContentsIcon != null);
+            fryGroup.SetActive(false);
+            temperatureGroup.SetActive(false);
+            SetHeight(labelHeight);
+            return true;
         }
 
         // 조준한 물건이 음식이나 음식 용기면 그것을, 아니면 손에 든 것을 보여 준다.
@@ -74,6 +116,7 @@ namespace Dosirak.Player
             var fry = inFryer && profile != null;
             fryGroup.SetActive(fry);
             temperatureGroup.SetActive(!fry);
+            SetHeight(fullHeight);
             if (fry)
             {
                 var seconds = 0f;
@@ -106,6 +149,8 @@ namespace Dosirak.Player
             donenessText.text = doneness;
             return true;
         }
+
+        private void SetHeight(float height) => panelRect.sizeDelta = new Vector2(panelRect.sizeDelta.x, height);
 
         private static void SetLine(RectTransform line, float at)
         {
