@@ -73,6 +73,13 @@ MonoBehaviour:
   keepBox: 1
   holdOffset: {x: 0, y: 0, z: 0.2}
   holdYaw: 180
+  frostTint: {r: 0.82, g: 0.92, b: 1, a: 1}
+  frostAmount: 0.6
+  frostSmoothness: 0.8
+  iceMesh: {fileID: 0}
+  iceMaterial: {fileID: 0}
+  iceCount: 8
+  iceScale: {x: 0.6, y: 1.2}
 --- !u!114 &1531958197327987511
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -90,6 +97,7 @@ MonoBehaviour:
   acceptsPieces: 1
   goodOnly: 0
   cookableOnly: 1
+  rejectFrozen: 1
   hidePieces: 0
   takeByHand: 1
   columns: 2

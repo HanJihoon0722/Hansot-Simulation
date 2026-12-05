@@ -15,6 +15,18 @@ namespace Dosirak.Cooking
         [Tooltip("손에 들 때 손 위치에서 더 옮기는 거리(m)와 돌리는 각도(도). 튀김 바구니는 손잡이가 몸 쪽으로 오게 180도 돌리고 앞으로 민다.")]
         [SerializeField] private Vector3 holdOffset;
         [SerializeField] private float holdYaw;
+        [Header("얼어붙음. 다 식은 음식은 서리빛이 돌고 겉에 얼음 조각이 붙는다")]
+        [SerializeField] private Color frostTint = new Color(0.86f, 0.94f, 1f);
+        [Tooltip("원래 색에서 서리빛으로 섞는 정도(0~1).")]
+        [SerializeField] private float frostAmount = 0.55f;
+        [SerializeField] private float frostSmoothness = 0.8f;
+        [Tooltip("서리빛이 스스로 내는 밝기. 높을수록 텍스처가 하얗게 덮인다.")]
+        [SerializeField] private float frostGlow = 0.12f;
+        [SerializeField] private Mesh iceMesh;
+        [SerializeField] private Material iceMaterial;
+        [SerializeField] private int iceCount = 28;
+        [Tooltip("얼음 조각 크기 배율의 최소, 최대.")]
+        [SerializeField] private Vector2 iceScale = new Vector2(1f, 1.6f);
 
         private BoxCollider box;
         private MeshFilter meshFilter;
@@ -26,8 +38,15 @@ namespace Dosirak.Cooking
         private Doneness fromDoneness;
         private float blend = 1f;
         private Material blendMaterial;
+        private readonly System.Collections.Generic.List<Material> frostMaterials = new System.Collections.Generic.List<Material>();
+        private readonly System.Collections.Generic.List<GameObject> iceShards = new System.Collections.Generic.List<GameObject>();
+        private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+        private static readonly int SmoothnessId = Shader.PropertyToID("_Smoothness");
+        private static readonly int EmissionId = Shader.PropertyToID("_EmissionColor");
 
         public ItemData Data => data;
+        // 따뜻했다가 완전히 식은 음식. 되살릴 수 없어 튀김기와 워머에 넣지 못한다. 날재료는 처음부터 차가워도 얼지 않는다.
+        public bool Frozen { get; private set; }
         public float CookSeconds { get; private set; }
         public float Temperature { get; private set; }
         public bool IsCookable => profile != null;
@@ -51,6 +70,7 @@ namespace Dosirak.Cooking
         {
             CookSeconds = 0f;
             hotTimer = 0f;
+            Frozen = false;
             Temperature = itemData.StartsHot ? 1f : 0f;
             profile = itemData.CookProfile;
             ApplyData(itemData);
@@ -63,8 +83,16 @@ namespace Dosirak.Cooking
             ApplyData(itemData);
         }
 
+        // 워머가 온도를 조금씩 올린다. 얼어붙은 음식은 데워지지 않는다.
+        public void Warm(float amount)
+        {
+            if (Frozen || data == null || !data.UsesTemperature) return;
+            Temperature = Mathf.Min(1f, Temperature + amount);
+        }
+
         public void Cook(float deltaTime)
         {
+            if (Frozen) return;
             CookSeconds += deltaTime;
             Temperature = 1f;
             hotTimer = 0f;
@@ -118,7 +146,8 @@ namespace Dosirak.Cooking
 
         private void Update()
         {
-            if (blend < 1f)
+            // 얼어붙으면 서리 머티리얼을 덮어쓰지 않게 익힘 색 바꾸기를 멈춘다.
+            if (blend < 1f && !Frozen)
             {
                 blend = profile.BlendSeconds > 0f ? Mathf.Min(1f, blend + Time.deltaTime / profile.BlendSeconds) : 1f;
                 RefreshLook();
@@ -130,8 +159,70 @@ namespace Dosirak.Cooking
                 return;
             }
             hotTimer += Time.deltaTime;
-            if (hotTimer > data.HoldSeconds)
-                Temperature = Mathf.Max(0f, Temperature - data.CoolPerSecond * Time.deltaTime);
+            if (hotTimer <= data.HoldSeconds) return;
+            Temperature = Mathf.Max(0f, Temperature - data.CoolPerSecond * Time.deltaTime);
+            if (Temperature <= 0f) Freeze();
+        }
+
+        private void Freeze()
+        {
+            Frozen = true;
+            ApplyFrost();
+        }
+
+        // 지금 머티리얼을 서리빛으로 바꾸고 겉면의 점 몇 곳에 얼음 조각을 붙인다.
+        private void ApplyFrost()
+        {
+            ClearFrost();
+            var mats = meshRenderer.sharedMaterials;
+            for (var i = 0; i < mats.Length; i++)
+            {
+                if (mats[i] == null) continue;
+                var m = new Material(mats[i]);
+                if (m.HasProperty(BaseColorId)) m.SetColor(BaseColorId, Color.Lerp(m.GetColor(BaseColorId), frostTint, frostAmount));
+                if (m.HasProperty(SmoothnessId)) m.SetFloat(SmoothnessId, frostSmoothness);
+                // 텍스처 색이 그대로 비치지 않게 서리빛을 스스로 내게 해 하얗게 덮는다.
+                if (m.HasProperty(EmissionId))
+                {
+                    m.EnableKeyword("_EMISSION");
+                    m.SetColor(EmissionId, frostTint * frostGlow);
+                }
+                frostMaterials.Add(m);
+                mats[i] = m;
+            }
+            meshRenderer.sharedMaterials = mats;
+            if (iceMesh == null || iceMaterial == null) return;
+            var mesh = meshFilter.sharedMesh;
+            var verts = mesh.vertices;
+            var normals = mesh.normals;
+            if (verts.Length == 0) return;
+            var rng = new System.Random(UnityEngine.Random.Range(0, int.MaxValue));
+            var hidden = !meshRenderer.enabled;
+            for (var i = 0; i < iceCount; i++)
+            {
+                var v = rng.Next(verts.Length);
+                var shard = new GameObject("얼음");
+                shard.transform.SetParent(visual, false);
+                shard.transform.localPosition = verts[v];
+                // 겉면 바깥을 향하게 세우고 제자리에서 무작위로 돌린다. 모델 배율과 상관없이 같은 크기로 보이게 한다.
+                shard.transform.localRotation = Quaternion.FromToRotation(Vector3.up, normals.Length > v ? normals[v] : Vector3.up) * Quaternion.Euler(0f, (float)rng.NextDouble() * 360f, 0f);
+                var s = Mathf.Lerp(iceScale.x, iceScale.y, (float)rng.NextDouble());
+                var ls = visual.lossyScale;
+                shard.transform.localScale = new Vector3(s / ls.x, s / ls.y, s / ls.z);
+                shard.AddComponent<MeshFilter>().sharedMesh = iceMesh;
+                var r = shard.AddComponent<MeshRenderer>();
+                r.sharedMaterial = iceMaterial;
+                r.enabled = !hidden;
+                iceShards.Add(shard);
+            }
+        }
+
+        private void ClearFrost()
+        {
+            foreach (var shard in iceShards) Destroy(shard);
+            iceShards.Clear();
+            foreach (var m in frostMaterials) Destroy(m);
+            frostMaterials.Clear();
         }
 
         private void ApplyData(ItemData itemData)
@@ -149,7 +240,10 @@ namespace Dosirak.Cooking
             }
             shownDoneness = Doneness;
             blend = 1f;
+            ClearFrost();
             RefreshLook();
+            // 얼어붙은 치킨을 썰면 썬 모양에도 서리와 얼음이 다시 붙는다.
+            if (Frozen) ApplyFrost();
         }
 
         // 조리하지 않는 물건은 데이터 머티리얼(없으면 데이터 색), 조리하는 물건은 익힘 단계의 머티리얼(없으면 색)로 보인다.
@@ -201,6 +295,7 @@ namespace Dosirak.Cooking
         private void OnDestroy()
         {
             if (blendMaterial != null) Destroy(blendMaterial);
+            foreach (var m in frostMaterials) Destroy(m);
         }
     }
 }

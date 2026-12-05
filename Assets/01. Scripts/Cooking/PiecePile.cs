@@ -19,6 +19,8 @@ namespace Dosirak.Cooking
         [SerializeField] private int[] meshIndex;
 
         private readonly List<GameObject> shown = new List<GameObject>();
+        private readonly List<MeshRenderer> shownRenderers = new List<MeshRenderer>();
+        private IReadOnlyList<Item> source;
         private int pile;
 
         public bool Handles(ItemData data) => data != null && data == kind && pileCount > 0;
@@ -26,7 +28,8 @@ namespace Dosirak.Cooking
         // 담긴 물건 순서대로 조각을 채운다. 나중에 담긴 물건이 위에 쌓이고, 꺼낼 때도 위에서부터 사라진다.
         public void Show(IReadOnlyList<Item> items)
         {
-            var perPile = positions.Length / pileCount;
+            source = items;
+            var perPile = pileCount > 0 ? positions.Length / pileCount : 0;
             var target = Mathf.Min(items.Count * piecesPerItem, perPile);
             // 빈 밧드에 처음 담길 때 더미 모양 하나를 고른다.
             if (shown.Count == 0 && target > 0) pile = Random.Range(0, pileCount);
@@ -34,6 +37,7 @@ namespace Dosirak.Cooking
             {
                 Destroy(shown[shown.Count - 1]);
                 shown.RemoveAt(shown.Count - 1);
+                shownRenderers.RemoveAt(shownRenderers.Count - 1);
             }
             for (var j = shown.Count; j < target; j++)
             {
@@ -43,8 +47,21 @@ namespace Dosirak.Cooking
                 go.transform.SetLocalPositionAndRotation(positions[k], rotations[k]);
                 go.AddComponent<MeshFilter>().sharedMesh = pieceMeshes[meshIndex[k]];
                 // 담긴 물건의 머티리얼(튀김옷 익힘 색, 속살)을 그대로 쓴다.
-                go.AddComponent<MeshRenderer>().sharedMaterials = items[j / piecesPerItem].GetComponentInChildren<MeshRenderer>().sharedMaterials;
+                var r = go.AddComponent<MeshRenderer>();
+                r.sharedMaterials = items[j / piecesPerItem].GetComponentInChildren<MeshRenderer>().sharedMaterials;
                 shown.Add(go);
+                shownRenderers.Add(r);
+            }
+        }
+
+        // 밧드에 담긴 채 식어 얼어붙으면 조각도 서리빛으로 바꾼다.
+        private void LateUpdate()
+        {
+            if (source == null) return;
+            for (var j = 0; j < shownRenderers.Count && j / piecesPerItem < source.Count; j++)
+            {
+                var mats = source[j / piecesPerItem].GetComponentInChildren<MeshRenderer>().sharedMaterials;
+                if (mats.Length > 0 && shownRenderers[j].sharedMaterial != mats[0]) shownRenderers[j].sharedMaterials = mats;
             }
         }
     }

@@ -1,4 +1,4 @@
-// 튀김 워머의 칸 하나. 트레이를 받아 두고, 안의 튀김 온도를 계속 유지한다
+// 튀김 워머의 칸 하나. 밧드(PoC는 트레이)를 받아 두고, 안의 음식이 식지 않게 하며 천천히 끝까지 데운다
 using Dosirak.Data;
 using Dosirak.Interaction;
 using UnityEngine;
@@ -7,9 +7,14 @@ namespace Dosirak.Cooking
 {
     public class WarmerSlot : MonoBehaviour, IItemReceiver
     {
+        [Tooltip("이 칸이 받는 용기 종류 (메인 씬은 공용 밧드, PoC는 워머 트레이).")]
         [SerializeField] private ItemData trayKind;
         [SerializeField] private Transform socket;
         [SerializeField] private Item startingTray;
+        [Tooltip("1초에 올리는 온도(0~1). 0.05면 다 식기 직전에서 끝까지 약 20초 걸린다.")]
+        [SerializeField] private float warmPerSecond = 0.05f;
+        [Tooltip("칸이 비어 있을 때 시선을 받는 상자. 용기가 들어오면 꺼서 용기를 직접 집게 한다. 비워 두면 쓰지 않는다.")]
+        [SerializeField] private Collider emptyHitBox;
 
         private Item tray;
         private PieceContainer contents;
@@ -25,10 +30,17 @@ namespace Dosirak.Cooking
         private void Update()
         {
             if (tray != null && tray.transform.parent != socket) Release();
+            if (contents != null) contents.Warm(warmPerSecond * Time.deltaTime);
+            if (emptyHitBox != null) emptyHitBox.enabled = tray == null;
         }
 
-        // 방금 꺼낸 자기 트레이는 Update 전이라도 다시 받는다.
-        public bool CanReceive(Item item) => (tray == null || (tray == item && item.transform.parent != socket)) && item.Data == trayKind;
+        // 방금 꺼낸 자기 용기는 Update 전이라도 다시 받는다. 얼어붙은 것이나 잘 익지 않은 것이 들어 있으면 받지 않는다.
+        public bool CanReceive(Item item)
+        {
+            if ((tray != null && (tray != item || item.transform.parent == socket)) || item.Data != trayKind) return false;
+            var c = item.GetComponent<PieceContainer>();
+            return c == null || (!c.HasFrozen && c.AllGood);
+        }
 
         public void Receive(Item item)
         {

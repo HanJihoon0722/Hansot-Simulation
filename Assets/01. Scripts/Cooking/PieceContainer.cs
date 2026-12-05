@@ -15,6 +15,8 @@ namespace Dosirak.Cooking
         [SerializeField] private bool goodOnly;
         [Tooltip("튀김 바구니와 워머 트레이처럼 조리하는 재료만 받는다.")]
         [SerializeField] private bool cookableOnly;
+        [Tooltip("얼어붙은 음식을 받지 않는다 (튀김 바구니). 워머 칸에 든 동안에는 이 값과 상관없이 받지 않는다.")]
+        [SerializeField] private bool rejectFrozen;
         [SerializeField] private bool hidePieces;
         [Tooltip("켜져 있으면 왼쪽 클릭으로 1개씩 꺼내고 오른쪽 클릭으로 통째로 든다 (봉지, 바구니, 트레이). 꺼져 있으면 왼쪽 클릭으로 든다 (주걱).")]
         [SerializeField] private bool takeByHand = true;
@@ -86,7 +88,14 @@ namespace Dosirak.Cooking
         }
 
         public bool CanReceive(Item item) =>
-            item.IsPiece && AcceptsKind(item.Data) && (!goodOnly || item.Doneness == Doneness.Good);
+            item.IsPiece && AcceptsKind(item.Data) && (!goodOnly || item.Doneness == Doneness.Good)
+            && !(item.Frozen && (rejectFrozen || keepWarm))
+            && !(keepWarm && item.IsCookable && item.Doneness != Doneness.Good);
+
+        // 얼어붙은 것이 하나라도 들었는지. 튀김기에 내리거나 워머에 넣을 수 없다.
+        public bool HasFrozen => pieces.Exists(p => p.Frozen);
+        // 조리하는 것은 모두 잘 익었는지. 워머에는 잘 익은 것만 넣는다.
+        public bool AllGood => pieces.TrueForAll(p => !p.IsCookable || p.Doneness == Doneness.Good);
 
         public void Receive(Item item)
         {
@@ -143,6 +152,11 @@ namespace Dosirak.Cooking
         {
             keepWarm = value;
             foreach (var item in pieces) item.KeepWarm = value;
+        }
+
+        public void Warm(float amount)
+        {
+            foreach (var item in pieces) item.Warm(amount);
         }
 
         public void Cook(float deltaTime)

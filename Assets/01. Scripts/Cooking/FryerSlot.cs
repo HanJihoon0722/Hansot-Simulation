@@ -20,8 +20,9 @@ namespace Dosirak.Cooking
 
         public bool IsLowered { get; private set; }
         public PieceContainer Contents => contents;
-        // 기름이 없거나 너무 더러우면 내릴 수 없다.
-        public string UseLabel => basket == null ? "" : IsLowered ? "바구니 올리기" : oil != null && !oil.CanLower ? "" : "바구니 내리기";
+        // 기름이 없거나 너무 더러우면 내릴 수 없다. 얼어붙은 튀김이 들어 있어도 다시 튀길 수 없다.
+        public string UseLabel => basket == null ? "" : IsLowered ? "바구니 올리기" : !CanLower ? "" : "바구니 내리기";
+        private bool CanLower => (oil == null || oil.CanLower) && !contents.HasFrozen;
 
         // Item.Awake가 끝난 뒤에 넣어야 해서 Start에서 처리한다.
         private void Start()
@@ -51,7 +52,7 @@ namespace Dosirak.Cooking
 
         public void Use()
         {
-            if (basket == null || (!IsLowered && oil != null && !oil.CanLower)) return;
+            if (basket == null || (!IsLowered && !CanLower)) return;
             IsLowered = !IsLowered;
             // 넣은 튀김 개수만큼 기름이 더러워진다.
             if (IsLowered && oil != null) oil.AddDirt(contents.Count);

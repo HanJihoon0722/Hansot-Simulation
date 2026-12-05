@@ -1,6 +1,6 @@
 # 코드 구조 (Architecture)
 
-> 상태: v0.15. 밧드의 썬 치킨을 낱개 조각 더미로 보이는 `PiecePile`과, `Item`의 충돌 상자 고정(`keepBox`)과 드는 자세(`holdOffset`, `holdYaw`)를 넣었다. 새 인터페이스와 SO 종류는 없다. v0.14에서 튀김기 기름(`FryerOil`, `FryerValve`)과 식용유 통(`OilCan`)을 넣었다. 새 인터페이스와 SO 종류는 없다. v0.13에서 치킨 슬라이서 기계(`ChickenSlicer`)와 공용 밧드를 넣었다. v0.12에서 `PieceContainer`에 흩어 담기(`scatter`, `scatterHeight`, `randomYaw`, `tilt`)와 용기 안 크기(`pieceScale`)를 넣었다. v0.11에서 튀김류 공통 구조(`ItemData` 메시 변형, `CookProfileData` 단계별 머티리얼)를 넣었다.
+> 상태: v0.16. 워머가 밧드를 받아 천천히 데우고, 다 식은 음식이 얼어붙는 `Item.Frozen`과 오른쪽 음식 상태 패널(`FoodStatusPanel`)을 넣었다. 새 인터페이스와 SO 종류는 없다. v0.15에서 밧드의 썬 치킨을 낱개 조각 더미로 보이는 `PiecePile`과, `Item`의 충돌 상자 고정(`keepBox`)과 드는 자세(`holdOffset`, `holdYaw`)를 넣었다. 새 인터페이스와 SO 종류는 없다. v0.14에서 튀김기 기름(`FryerOil`, `FryerValve`)과 식용유 통(`OilCan`)을 넣었다. 새 인터페이스와 SO 종류는 없다. v0.13에서 치킨 슬라이서 기계(`ChickenSlicer`)와 공용 밧드를 넣었다. v0.12에서 `PieceContainer`에 흩어 담기(`scatter`, `scatterHeight`, `randomYaw`, `tilt`)와 용기 안 크기(`pieceScale`)를 넣었다. v0.11에서 튀김류 공통 구조(`ItemData` 메시 변형, `CookProfileData` 단계별 머티리얼)를 넣었다.
 > 새 인터페이스나 SO 종류를 추가할 때는 이 문서를 먼저 고치고 사용자에게 알린다.
 
 ---
@@ -76,7 +76,12 @@
 - 프로필이 있는 물건의 `materials`가 2개 이상이면, 익힘 머티리얼은 첫 서브메시(튀김옷)에만 쓰고 나머지 서브메시는 `materials`를 그대로 쓴다. 썬 치킨은 튀김옷이 익힘 색을 따르고 속살 단면은 늘 같은 머티리얼이다.
 - 익힘 색은 단계 안에서는 그대로이고, 단계가 바뀌는 순간 `blendSeconds`(0.3초) 동안 이전 단계 머티리얼에서 새 단계 머티리얼로 섞어 바뀐다. 서서히 바뀌면 겉모습으로 익은 때를 알 수 없기 때문이다. 섞는 동안만 머티리얼 인스턴스를 쓰고, 끝나면 공유 머티리얼로 돌아간다.
 - 온도는 조리 직후 1이고, `holdSeconds`(60초) 동안 유지된 뒤 `coolPerSecond`(초당 0.05, 약 20초에 0)씩 떨어진다.
-- `Item.KeepWarm`이 켜져 있으면 온도가 떨어지지 않는다. `WarmerSlot`이 트레이를 받으면 트레이 안의 낱개 전부에 켠다.
+- `Item.KeepWarm`이 켜져 있으면 온도가 떨어지지 않는다. `WarmerSlot`이 용기(메인 씬은 공용 밧드, PoC는 워머 트레이)를 받으면 안의 낱개 전부에 켜고, 매 프레임 `warmPerSecond`(초당 0.05)씩 `Item.Warm`으로 온도를 1까지 올린다.
+- 따뜻했던 음식이 식어 온도가 0이 되면 `Item.Frozen`이 켜진다. 날재료는 처음부터 0이어도 얼지 않는다. 얼어붙은 음식은 데워지지도(`Warm`), 익지도(`Cook`) 않는다.
+- 얼어붙으면 `Item`이 지금 머티리얼을 인스턴스로 복사해 `_BaseColor`를 `frostTint`로 `frostAmount`만큼 섞고, 매끈함(`frostSmoothness`)과 서리빛 발광(`frostGlow`)을 준다. 모델 꼭짓점 중 `iceCount`곳에 얼음 조각 메시(`SM_Food_IceShard`)를 바깥 방향으로 붙인다. 꼭짓점을 읽으므로 음식 FBX는 Read/Write를 켠다. 값은 낱개 프리팹(`P_Item`)의 인스펙터에 있다.
+- `PiecePile`은 매 프레임 조각의 머티리얼을 물건 머티리얼과 맞춰, 밧드에 담긴 채 얼어붙은 썬 치킨도 서리빛으로 바뀐다. 조각에는 얼음 조각을 붙이지 않는다.
+- 얼어붙은 음식은 `rejectFrozen`이 켜진 용기(튀김 바구니)와 워머 칸에 든 용기가 받지 않는다. `FryerSlot`은 얼어붙은 것이 든 바구니를 내리지 않는다. `WarmerSlot`은 얼어붙은 것이나 잘 익지 않은 것이 하나라도 든 용기를 받지 않는다(`PieceContainer.HasFrozen`, `AllGood`).
+- 워머 칸은 비어 있을 때만 칸 상자(`emptyHitBox`)로 시선을 받고, 밧드가 들어오면 그 상자를 꺼서 밧드를 직접 집게 한다. 워머 몸통은 아래 받침과 위 덮개 상자만 둔다.
 - `PieceContainer`는 낱개를 `columns`열 격자로 깐다. 좌우 간격은 `spacing`, 앞뒤 간격은 `rowSpacing`(0이면 `spacing`)이다. `perLayer`가 0보다 크면 한 층에 그 개수씩 깔고 `layerHeight`씩 위로 쌓는다. 가라아게 봉지는 `hidePieces`를 끄고 한 층에 6개씩 담아, 투명 창으로 남은 개수가 보인다.
 - 흩어 담기 값이 있으면 칸마다 위치(`scatter`, `scatterHeight`), 방향(`randomYaw`), 기울기(`tilt`)를 무작위로 흐트러뜨려 정갈한 격자로 보이지 않게 한다. 무작위 값은 용기마다 정한 씨앗과 칸 번호로 정해서, 낱개를 꺼내도 남은 것이 흔들리지 않는다.
 - `pieceScale`은 용기 안에 있는 동안만 낱개 크기에 곱한다. 꺼내면 원래 크기로 돌아온다. 가라아게 봉지는 0.8이다.
@@ -253,7 +258,8 @@ GDD 7장 "PC 구매와 택배"의 구조다. 새 인터페이스는 만들지 �
 - 키 배치는 PoC를 직접 해 보며 바꾼다. 자세한 규칙은 GDD 3절 "손 동작" 표를 따른다.
 - 화면 안내 문구의 키 이름은 액션 바인딩에서 읽어 온다. 키를 바꾸면 안내도 같이 바뀐다.
 - 이동 수치(걷기, 달리기, 앉아 걷기 속도, 점프 높이, 서 있는 키와 앉은 키, 눈높이)는 `PlayerController` 인스펙터 값이다.
-- 메인 씬은 `PlayerHud`가 조준점과 안내 문구를 TMP(배민 주아체)로 보여 준다. PoC 씬은 그대로 `PoCHud`(IMGUI)를 쓴다.
+- 메인 씬은 `PlayerHud`가 조준점과 안내 문구를 TMP(배민 주아체)로 보여 준다.
+- `FoodStatusPanel`이 화면 오른쪽에 음식 이름, 체온계, 온도, 익힘을 보여 준다. 조준한 물건이 온도를 쓰는 음식이나 그 음식이 든 용기면 그것을, 아니면 손에 든 것을 보인다. 용기는 담긴 것 중 가장 차가운 것의 온도와 개수를 보인다. 체온계는 아래 파랑에서 위 빨강으로 가는 그림(`T_UI_ThermoGradient`)을 아래부터 온도만큼 채운다. 점수는 보여 주지 않는다. 점수 계산은 `Customer` 한 곳에만 둔다. PoC 씬은 그대로 `PoCHud`(IMGUI)를 쓴다.
 
 ---
 
