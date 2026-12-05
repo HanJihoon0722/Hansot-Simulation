@@ -19,7 +19,7 @@ namespace Dosirak.Player
         [SerializeField] private GameObject hintRow;
         [Tooltip("칩 본. 자식 \"입력\"(가로 묶음)과 \"문구\"(TMP)를 가진다. 꺼 둔 채로 두고 복제해 쓴다.")]
         [SerializeField] private GameObject hintTemplate;
-        [Tooltip("마우스 버튼 그림 본(Image). 누를 버튼에 맞춰 그림을 바꾼다.")]
+        [Tooltip("마우스 버튼 그림 본(Image). 누를 버튼에 맞춰 그림을 바꾼다. 마우스와 키 본은 길게 누를 때 켜는 자식 \"고리\"를 가진다.")]
         [SerializeField] private Image mouseGlyph;
         [Tooltip("키보드 키 본. 사각 키 그림(Image)에 글자(TMP 자식)를 넣는다.")]
         [SerializeField] private Image keyGlyph;
@@ -36,11 +36,19 @@ namespace Dosirak.Player
         [Header("게이지")]
         [SerializeField] private GameObject gaugeGroup;
         [SerializeField] private TMP_Text gaugeName;
-        [Tooltip("Filled Horizontal. 스프라이트가 있어야 차오른다.")]
-        [SerializeField] private Image gaugeFill;
+        [Tooltip("게이지 막대의 세 구간. 덜 익음(연한 노랑), 잘 익음(주황 갈색), 탐(검붉은색). 색은 각 Image에서 정한다.")]
+        [SerializeField] private RectTransform rawZone;
+        [SerializeField] private RectTransform goodZone;
+        [SerializeField] private RectTransform burntZone;
+        [Tooltip("아직 차지 않은 부분을 어둡게 덮는 판. 진행률부터 끝까지 덮어, 덮인 곳도 구간 색이 흐리게 보인다.")]
+        [SerializeField] private RectTransform gaugeCover;
         [SerializeField] private RectTransform goodLine;
         [SerializeField] private RectTransform burntLine;
         [SerializeField] private TMP_Text gaugeText;
+        [Tooltip("진행률 글씨가 밝은 구간 위에 올라가는 진행률. 이보다 차면 글씨를 어둡게, 덜 차면 밝게 쓴다.")]
+        [SerializeField] private float gaugeTextFlip = 0.12f;
+        [SerializeField] private Color gaugeTextOnFill = new Color(0.17f, 0.13f, 0.09f);
+        [SerializeField] private Color gaugeTextOnCover = new Color(0.96f, 0.93f, 0.87f);
         [Header("체온계")]
         [SerializeField] private GameObject thermometer;
         [Tooltip("Filled Vertical, 아래에서 위로 찬다.")]
@@ -124,27 +132,30 @@ namespace Dosirak.Player
                 var chip = Instantiate(hintTemplate, hintTemplate.transform.parent);
                 chip.SetActive(true);
                 var inputs = chip.transform.Find("입력");
-                AddGlyph(inputs, h.Action);
-                if (h.Alt != null) AddGlyph(inputs, h.Alt);
-                chip.transform.Find("문구").GetComponent<TMP_Text>().text = h.Hold ? $"{h.Label} <size=75%>길게</size>" : h.Label;
+                AddGlyph(inputs, h.Action, h.Hold);
+                if (h.Alt != null) AddGlyph(inputs, h.Alt, h.Hold);
+                chip.transform.Find("문구").GetComponent<TMP_Text>().text = h.Label;
                 chips.Add(chip);
             }
         }
 
-        // 마우스 버튼이면 그 버튼만 빨간 마우스 그림을, 아니면 키 이름을 넣은 사각 키를 붙인다.
-        private void AddGlyph(Transform parent, InputAction action)
+        // 마우스 버튼이면 그 버튼만 빨간 마우스 그림을, 아니면 키 이름을 넣은 사각 키를 붙인다. 길게 누르는 것은 고리를 두른다.
+        private void AddGlyph(Transform parent, InputAction action, bool hold)
         {
             var mouse = MouseButton(action);
+            Image glyph;
             if (mouse != null)
             {
-                var image = Instantiate(mouseGlyph, parent);
-                image.sprite = mouse;
-                image.gameObject.SetActive(true);
-                return;
+                glyph = Instantiate(mouseGlyph, parent);
+                glyph.sprite = mouse;
             }
-            var keyCap = Instantiate(keyGlyph, parent);
-            keyCap.GetComponentInChildren<TMP_Text>().text = action.GetBindingDisplayString(InputBinding.DisplayStringOptions.DontIncludeInteractions);
-            keyCap.gameObject.SetActive(true);
+            else
+            {
+                glyph = Instantiate(keyGlyph, parent);
+                glyph.GetComponentInChildren<TMP_Text>().text = action.GetBindingDisplayString(InputBinding.DisplayStringOptions.DontIncludeInteractions);
+            }
+            glyph.transform.Find("고리").gameObject.SetActive(hold);
+            glyph.gameObject.SetActive(true);
         }
 
         private Sprite MouseButton(InputAction action)
@@ -192,10 +203,14 @@ namespace Dosirak.Player
             if (sheet.HasGauge)
             {
                 gaugeName.text = sheet.GaugeName;
-                gaugeFill.fillAmount = sheet.Gauge;
+                SetSpan(rawZone, 0f, sheet.GaugeMarks.x);
+                SetSpan(goodZone, sheet.GaugeMarks.x, sheet.GaugeMarks.y);
+                SetSpan(burntZone, sheet.GaugeMarks.y, 1f);
+                SetSpan(gaugeCover, sheet.Gauge, 1f);
                 SetLine(goodLine, sheet.GaugeMarks.x);
                 SetLine(burntLine, sheet.GaugeMarks.y);
                 gaugeText.text = sheet.GaugeText;
+                gaugeText.color = sheet.Gauge >= gaugeTextFlip ? gaugeTextOnFill : gaugeTextOnCover;
             }
 
             if (sheet.HasThermometer)
@@ -204,6 +219,14 @@ namespace Dosirak.Player
                 thermoText.text = sheet.Frozen ? "얼음" : $"{Mathf.RoundToInt(sheet.Temperature * 100f)}%";
                 thermoText.color = sheet.Frozen ? frozenColor : normalColor;
             }
+        }
+
+        // 막대의 from부터 to까지(0~1)를 채우도록 가로 앵커를 맞춘다.
+        private static void SetSpan(RectTransform rect, float from, float to)
+        {
+            rect.anchorMin = new Vector2(from, 0f);
+            rect.anchorMax = new Vector2(to, 1f);
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
         }
 
         private static void SetLine(RectTransform line, float at)
