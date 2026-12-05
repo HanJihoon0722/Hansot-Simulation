@@ -175,6 +175,46 @@ namespace Dosirak.Cooking
             foreach (var item in pieces) item.Cook(deltaTime);
         }
 
+        // 담긴 것을 종류별로 묶어 설명 줄로 넣고, 냉장 보관할 것이 있으면 눈송이를 켠다.
+        // withState면 가장 차가운 것의 온도를 체온계로, 익힘을 메모로 넣는다.
+        public void DescribeContents(InfoSheet sheet, bool withState)
+        {
+            if (pieces.Count == 0)
+            {
+                sheet.Note = "비어 있음";
+                return;
+            }
+            var kinds = new List<ItemData>();
+            var counts = new List<int>();
+            foreach (var p in pieces)
+            {
+                // 익히기 시작한 것은 냉장 보관할 날재료가 아니다.
+                if (p.Data.NeedsFridge && p.CookSeconds <= 0f) sheet.Cold = true;
+                var i = kinds.IndexOf(p.Data);
+                if (i < 0)
+                {
+                    kinds.Add(p.Data);
+                    counts.Add(1);
+                }
+                else counts[i]++;
+            }
+            for (var i = 0; i < kinds.Count; i++)
+            {
+                sheet.AddRow(kinds[i].Icon, kinds[i].DisplayName, $"x{counts[i]}");
+            }
+            if (!withState) return;
+
+            Item coldest = null;
+            var same = true;
+            foreach (var p in pieces)
+            {
+                if (p.Data.UsesTemperature && (coldest == null || p.Temperature < coldest.Temperature)) coldest = p;
+                if (p.Doneness != pieces[0].Doneness) same = false;
+            }
+            if (coldest != null) sheet.SetThermometer(coldest.Temperature, coldest.Frozen);
+            if (Last.IsCookable) sheet.Note = same ? Item.DonenessLabel(pieces[0].Doneness) : "익힘 섞임";
+        }
+
         private void Layout()
         {
             // 층을 나누면 한 층의 칸 배치는 개수와 상관없이 고정이다. 꺼내도 남은 것이 제자리에 있다.

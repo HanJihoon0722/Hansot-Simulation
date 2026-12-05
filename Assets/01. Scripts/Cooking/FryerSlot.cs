@@ -1,11 +1,11 @@
-// 튀김기의 바구니 칸 하나. 바구니를 받아 두고, 내리면 안의 재료를 튀긴다
+// 튀김기의 바구니 칸 하나. 바구니를 받아 두고, 내리면 안의 재료를 튀긴다. 설명 패널에 담긴 튀김과 튀김 정도 게이지를 보인다
 using Dosirak.Data;
 using Dosirak.Interaction;
 using UnityEngine;
 
 namespace Dosirak.Cooking
 {
-    public class FryerSlot : MonoBehaviour, IItemReceiver, IInteractable
+    public class FryerSlot : MonoBehaviour, IItemReceiver, IInteractable, IInfoSource
     {
         [SerializeField] private ItemData basketKind;
         [SerializeField] private Transform socket;
@@ -15,6 +15,7 @@ namespace Dosirak.Cooking
         [SerializeField] private float lowerSeconds = 0.8f;
         [Tooltip("이 칸이 걸린 기름통. 비워 두면 기름 없이 튀긴다 (PoC 씬).")]
         [SerializeField] private FryerOil oil;
+        [SerializeField] private string displayName = "튀김기 바구니";
 
         private Item basket;
         private PieceContainer contents;
@@ -28,6 +29,28 @@ namespace Dosirak.Cooking
         public Item Basket => basket;
         // 기름이 없거나 너무 더러우면 내릴 수 없다. 얼어붙은 튀김이 들어 있어도 다시 튀길 수 없다.
         public string UseLabel => basket == null ? "" : IsLowered ? "바구니 올리기" : !CanLower ? "" : "바구니 내리기";
+        // 걸린 바구니를 조준해도 칸이 설명한다.
+        public bool CoversHeldItems => true;
+
+        // 게이지는 담긴 것의 평균 익힌 시간을 조리 프로필의 gaugeSeconds로 나눈 값이다. 두 선 사이에서 건지면 잘 익는다.
+        public void Describe(InfoSheet sheet)
+        {
+            sheet.Title = displayName;
+            if (basket == null)
+            {
+                sheet.Note = "바구니 없음";
+                return;
+            }
+            contents.DescribeContents(sheet, false);
+            var profile = contents.Count > 0 ? contents.Last.Data.CookProfile : null;
+            if (profile == null) return;
+            var seconds = 0f;
+            foreach (var p in contents.Pieces) seconds += p.CookSeconds;
+            var progress = Mathf.Clamp01(seconds / contents.Count / profile.GaugeSeconds);
+            var marks = new Vector2(profile.GoodFrom, profile.BurntFrom) / profile.GaugeSeconds;
+            sheet.SetGauge("튀김 정도", progress, marks, $"{Mathf.RoundToInt(progress * 100f)}%");
+        }
+
         private bool CanLower => (oil == null || oil.CanLower) && !contents.HasFrozen;
 
         // Item.Awake가 끝난 뒤에 넣어야 해서 Start에서 처리한다.

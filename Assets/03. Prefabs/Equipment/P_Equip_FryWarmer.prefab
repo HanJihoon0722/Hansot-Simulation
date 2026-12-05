@@ -161,6 +161,7 @@ MonoBehaviour:
   startingTray: {fileID: 0}
   warmPerSecond: 0.05
   emptyHitBox: {fileID: 3978547923918245066}
+  displayName: "\uC6CC\uBA38 \uCE78"
 --- !u!1 &3701073532087675913
 GameObject:
   m_ObjectHideFlags: 0
@@ -232,6 +233,7 @@ MonoBehaviour:
   startingTray: {fileID: 0}
   warmPerSecond: 0.05
   emptyHitBox: {fileID: 4109305673443574641}
+  displayName: "\uC6CC\uBA38 \uCE78"
 --- !u!1 &4198557026292932535
 GameObject:
   m_ObjectHideFlags: 0
@@ -463,6 +465,7 @@ GameObject:
   - component: {fileID: 5442521887158622317}
   - component: {fileID: 7354602693340532223}
   - component: {fileID: 5475178923138058724}
+  - component: {fileID: 5066748850059323248}
   m_Layer: 0
   m_Name: P_Equip_FryWarmer
   m_TagString: Untagged
@@ -609,6 +612,19 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.41, y: 0.05, z: 0.322}
   m_Center: {x: 0, y: 0.545, z: 0.006}
+--- !u!114 &5066748850059323248
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6871049237584984680}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 298a300cb7dcec54fb47cf201f10f5be, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Interaction.NameLabel
+  displayName: "\uD280\uAE40 \uC6CC\uBA38"
 --- !u!1 &7470763636562697809
 GameObject:
   m_ObjectHideFlags: 0
@@ -680,6 +696,7 @@ MonoBehaviour:
   startingTray: {fileID: 0}
   warmPerSecond: 0.05
   emptyHitBox: {fileID: 8126486552518248233}
+  displayName: "\uC6CC\uBA38 \uCE78"
 --- !u!1 &7882670452317691925
 GameObject:
   m_ObjectHideFlags: 0

@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Dosirak.Cooking
 {
-    public class WarmerSlot : MonoBehaviour, IMachineInput
+    public class WarmerSlot : MonoBehaviour, IMachineInput, IInfoSource
     {
         [Tooltip("이 칸이 받는 용기 종류 (메인 씬은 공용 밧드, PoC는 워머 트레이).")]
         [SerializeField] private ItemData trayKind;
@@ -15,11 +15,19 @@ namespace Dosirak.Cooking
         [SerializeField] private float warmPerSecond = 0.05f;
         [Tooltip("칸이 비어 있을 때 시선을 받는 상자. 용기가 들어오면 꺼서 용기를 직접 집게 한다. 비워 두면 쓰지 않는다.")]
         [SerializeField] private Collider emptyHitBox;
+        [SerializeField] private string displayName = "워머 칸";
 
         private Item tray;
         private PieceContainer contents;
 
         public PieceContainer Contents => contents;
+
+        // 밧드가 들어 있으면 밧드를 직접 조준하므로, 칸은 비어 있을 때만 보인다.
+        public void Describe(InfoSheet sheet)
+        {
+            sheet.Title = displayName;
+            if (tray == null) sheet.Note = "비어 있음";
+        }
         // 밧드가 들어오면 밧드를 직접 집으므로 칸에서 따로 꺼내지 않는다.
         public bool CanUnload => false;
 

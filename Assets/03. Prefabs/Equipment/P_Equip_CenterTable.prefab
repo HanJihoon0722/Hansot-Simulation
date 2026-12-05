@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 1801790361052163822}
   - component: {fileID: 595032461463060536}
   - component: {fileID: 8012640882142611131}
+  - component: {fileID: 4726211351112452271}
   m_Layer: 0
   m_Name: P_Equip_CenterTable
   m_TagString: Untagged
@@ -142,3 +143,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Placement.Movable
   kind: 0
+--- !u!114 &4726211351112452271
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 768189359200760418}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 298a300cb7dcec54fb47cf201f10f5be, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Interaction.NameLabel
+  displayName: "\uAC00\uC6B4\uB370 \uC791\uC5C5\uB300"

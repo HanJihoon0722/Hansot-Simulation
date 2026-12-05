@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 4892802687883768772}
   - component: {fileID: 2338432201547208827}
   - component: {fileID: 6218969945842097257}
+  - component: {fileID: 7611654945357417461}
   m_Layer: 0
   m_Name: P_Equip_WarmerTable
   m_TagString: Untagged
@@ -84,6 +85,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Placement.Movable
   kind: 0
+--- !u!114 &7611654945357417461
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5699708202033133607}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 298a300cb7dcec54fb47cf201f10f5be, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Interaction.NameLabel
+  displayName: "\uC6CC\uBA38 \uC791\uC5C5\uB300"
 --- !u!1 &7264181798279598009
 GameObject:
   m_ObjectHideFlags: 0

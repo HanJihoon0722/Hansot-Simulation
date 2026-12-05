@@ -104,6 +104,7 @@ GameObject:
   - component: {fileID: 5044514403809127968}
   - component: {fileID: 2235558569667966240}
   - component: {fileID: 8669804235025430336}
+  - component: {fileID: 5927146202633426163}
   m_Layer: 0
   m_Name: P_Furn_TrashBin
   m_TagString: Untagged
@@ -234,3 +235,16 @@ MonoBehaviour:
   swingAngle: 40
   swingSeconds: 0.9
   swingCount: 2.5
+--- !u!114 &5927146202633426163
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7160162108486243111}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 298a300cb7dcec54fb47cf201f10f5be, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Interaction.NameLabel
+  displayName: "\uC4F0\uB808\uAE30\uD1B5"

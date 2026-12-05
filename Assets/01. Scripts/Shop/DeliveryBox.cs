@@ -1,4 +1,4 @@
-// 기구나 장식 하나가 든 택배 상자. 상품 크기에 맞춰 커지고, 풀면 상자가 사라지며 그 자리에 기구가 나온다. 조준하면 상품 이름과 아이콘을 보여 준다
+// 기구나 장식 하나가 든 택배 상자. 상품 크기에 맞춰 커지고, 풀면 상자가 사라지며 그 자리에 기구가 나온다. 설명 패널에 상품 이름과 아이콘을 보인다
 using Dosirak.Data;
 using Dosirak.Interaction;
 using Dosirak.Placement;
@@ -7,7 +7,7 @@ using UnityEngine;
 namespace Dosirak.Shop
 {
     [RequireComponent(typeof(BoxCollider))]
-    public class DeliveryBox : MonoBehaviour, IInteractable, IContentsLabel
+    public class DeliveryBox : MonoBehaviour, IInteractable, IInfoSource
     {
         // 크기에 맞춰 만들 골판지 상자 모양.
         [SerializeField] private BoxModel model;
@@ -18,8 +18,13 @@ namespace Dosirak.Shop
 
         public Vector3 Size { get; private set; }
         public string UseLabel => "상자 풀기";
-        public string ContentsName => item != null ? item.DisplayName : "";
-        public Texture2D ContentsIcon => item != null ? item.Icon : null;
+
+        public void Describe(InfoSheet sheet)
+        {
+            if (item == null) return;
+            sheet.Title = $"{item.DisplayName} 상자";
+            sheet.AddRow(item.Icon, item.DisplayName, "x1");
+        }
 
         // 상자를 푸는 일은 나온 기구를 바로 들어야 해서 PlayerInteractor가 Unpack으로 처리한다.
         public void Use() { }

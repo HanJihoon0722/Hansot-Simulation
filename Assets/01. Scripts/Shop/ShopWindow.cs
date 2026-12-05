@@ -1,22 +1,19 @@
-// PC 구매 창. 분류 탭과 상품 줄을 보여 주고, 사면 돈을 내고 택배 존에 주문을 넘긴다
+// PC 바탕화면에서 여는 구매 앱 창. 받은 분류만 탭으로 보여 주고, 사면 돈을 내고 택배 존에 주문을 넘긴다
 using System.Collections.Generic;
 using Dosirak.Data;
-using Dosirak.Player;
 using TMPro;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace Dosirak.Shop
 {
     public class ShopWindow : MonoBehaviour
     {
-        [SerializeField] private InputActionAsset actions;
-        [SerializeField] private PlayerController controller;
         [SerializeField] private Wallet wallet;
         [SerializeField] private DeliveryZone delivery;
         [SerializeField] private List<ShopItemData> items = new List<ShopItemData>();
         [SerializeField] private GameObject panel;
+        [SerializeField] private TMP_Text titleText;
         [SerializeField] private TMP_Text moneyText;
         [SerializeField] private TMP_Text statusText;
         [SerializeField] private Button closeButton;
@@ -27,7 +24,6 @@ namespace Dosirak.Shop
         [SerializeField] private Color tabColor = new Color(0.85f, 0.82f, 0.76f);
         [SerializeField] private Color selectedTabColor = new Color(1f, 0.78f, 0.35f);
 
-        private InputAction closeMenu;
         private ShopCategory current;
         private readonly Dictionary<ShopCategory, Button> tabs = new Dictionary<ShopCategory, Button>();
         private readonly List<(ShopItemData Item, Button Buy)> rows = new List<(ShopItemData, Button)>();
@@ -36,14 +32,12 @@ namespace Dosirak.Shop
 
         private void Awake()
         {
-            closeMenu = actions.FindActionMap("Player", true).FindAction("CloseMenu", true);
             panel.SetActive(false);
             tabTemplate.gameObject.SetActive(false);
             rowTemplate.SetActive(false);
             closeButton.onClick.AddListener(Close);
             wallet.Changed += Refresh;
 
-            var first = true;
             foreach (ShopCategory category in System.Enum.GetValues(typeof(ShopCategory)))
             {
                 if (!items.Exists(i => i.Category == category)) continue;
@@ -52,8 +46,6 @@ namespace Dosirak.Shop
                 tab.GetComponentInChildren<TMP_Text>().text = CategoryName(category);
                 tab.onClick.AddListener(() => Show(category));
                 tabs[category] = tab;
-                if (first) current = category;
-                first = false;
             }
         }
 
@@ -62,24 +54,29 @@ namespace Dosirak.Shop
             if (wallet != null) wallet.Changed -= Refresh;
         }
 
-        private void Update()
+        // 앱 이름과 보일 분류를 받아 연다. 첫 분류 탭을 고른다.
+        public void Open(string appTitle, IReadOnlyList<ShopCategory> categories)
         {
-            if (IsOpen && closeMenu.WasPressedThisFrame()) Close();
-        }
-
-        public void Open()
-        {
+            titleText.text = appTitle;
+            var first = true;
+            foreach (var pair in tabs)
+            {
+                var on = false;
+                foreach (var c in categories) on |= c == pair.Key;
+                pair.Value.gameObject.SetActive(on);
+                if (on && first)
+                {
+                    current = pair.Key;
+                    first = false;
+                }
+            }
             panel.SetActive(true);
-            controller.MenuOpen = true;
             statusText.text = "";
             Show(current);
         }
 
-        public void Close()
-        {
-            panel.SetActive(false);
-            controller.MenuOpen = false;
-        }
+        // 닫으면 PC 바탕화면으로 돌아간다.
+        public void Close() => panel.SetActive(false);
 
         private void Show(ShopCategory category)
         {

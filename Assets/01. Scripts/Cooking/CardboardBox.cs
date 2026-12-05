@@ -1,4 +1,4 @@
-// 날개를 열고 닫는 종이 박스. 열려 있으면 안의 봉지를 통째로 꺼내거나 다시 넣을 수 있다. 조준하면 내용물 이름과 아이콘을 보여 준다
+// 날개를 열고 닫는 종이 박스. 열려 있으면 안의 봉지를 통째로 꺼내거나 다시 넣을 수 있다. 설명 패널에 내용물 봉지와 개수를 보인다
 using Dosirak.Data;
 using Dosirak.Interaction;
 using Dosirak.Shop;
@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Dosirak.Cooking
 {
-    public class CardboardBox : MonoBehaviour, IInteractable, IItemReceiver, IContentsLabel
+    public class CardboardBox : MonoBehaviour, IInteractable, IItemReceiver, IInfoSource
     {
         [SerializeField] private Transform leftFlap;
         [SerializeField] private Transform rightFlap;
@@ -19,7 +19,7 @@ namespace Dosirak.Cooking
         [SerializeField] private ItemData fillKind;
         [SerializeField] private Item piecePrefab;
         [SerializeField] private int startCount = 4;
-        [Tooltip("오른쪽 패널에 보이는 내용물 이름과 아이콘. 택배로 오면 상품 값으로 채운다.")]
+        [Tooltip("설명 패널에 보이는 내용물 이름과 아이콘. 택배로 오면 상품 값으로 채운다.")]
         [SerializeField] private string contentsName;
         [SerializeField] private Texture2D contentsIcon;
         [Header("배치. 한 층에 perLayer개씩 layers층")]
@@ -37,18 +37,22 @@ namespace Dosirak.Cooking
 
         public bool IsOpen { get; private set; }
         public string UseLabel => IsOpen ? "상자 닫기" : "상자 열기";
-        public string ContentsName
+
+        public void Describe(InfoSheet sheet)
         {
-            get
+            var count = 0;
+            if (slots != null)
+                foreach (var bag in slots)
+                    if (bag != null) count++;
+            if (count == 0)
             {
-                var count = 0;
-                if (slots != null)
-                    foreach (var bag in slots)
-                        if (bag != null) count++;
-                return count == 0 ? "빈 상자" : $"{contentsName} 봉지 {count}개";
+                sheet.Title = "빈 상자";
+                return;
             }
+            sheet.Title = $"{contentsName} 상자";
+            sheet.AddRow(contentsIcon, $"{contentsName} 봉지", $"x{count}");
+            sheet.Cold = fillKind != null && fillKind.NeedsFridge;
         }
-        public Texture2D ContentsIcon => contentsIcon;
 
         // 골판지 모양을 코드로 만드는 상자는 그 날개를 쓴다. PoC 씬 상자는 인스펙터에 연결한 날개를 쓴다.
         private void Awake()

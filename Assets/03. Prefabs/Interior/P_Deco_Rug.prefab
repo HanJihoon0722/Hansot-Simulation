@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 8213357567371025066}
   - component: {fileID: 1275414263354083191}
   - component: {fileID: 8129485404748566685}
+  - component: {fileID: 7961237169941993447}
   m_Layer: 0
   m_Name: P_Deco_Rug
   m_TagString: Untagged
@@ -84,6 +85,19 @@ MonoBehaviour:
   overlapMargin: 0.002
   pushIterations: 4
   kind: 1
+--- !u!114 &7961237169941993447
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3839272702826301708}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 298a300cb7dcec54fb47cf201f10f5be, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Interaction.NameLabel
+  displayName: "\uB7EC\uADF8"
 --- !u!1 &6092572808296782633
 GameObject:
   m_ObjectHideFlags: 0

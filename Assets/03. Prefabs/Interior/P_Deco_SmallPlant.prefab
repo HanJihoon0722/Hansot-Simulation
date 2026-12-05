@@ -191,6 +191,7 @@ GameObject:
   - component: {fileID: 6115145174438988420}
   - component: {fileID: 8876844926819834998}
   - component: {fileID: 6003713625975307327}
+  - component: {fileID: 2748768057219694360}
   m_Layer: 0
   m_Name: P_Deco_SmallPlant
   m_TagString: Untagged
@@ -249,3 +250,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Placement.Movable
   kind: 1
+--- !u!114 &2748768057219694360
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5923697951046817256}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 298a300cb7dcec54fb47cf201f10f5be, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Interaction.NameLabel
+  displayName: "\uC791\uC740 \uD654\uBD84"

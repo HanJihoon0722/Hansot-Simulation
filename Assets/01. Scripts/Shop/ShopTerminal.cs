@@ -1,4 +1,4 @@
-// 가게 안 PC. 보고 E를 누르면 구매 창을 연다
+// 가게 안 PC. 보고 E를 누르면 PC 화면을 켠다
 using Dosirak.Interaction;
 using UnityEngine;
 
@@ -6,10 +6,10 @@ namespace Dosirak.Shop
 {
     public class ShopTerminal : MonoBehaviour, IInteractable
     {
-        [SerializeField] private ShopWindow window;
+        [SerializeField] private PcDesktop desktop;
 
-        public string UseLabel => "PC로 구매하기";
+        public string UseLabel => "PC 켜기";
 
-        public void Use() => window.Open();
+        public void Use() => desktop.Open();
     }
 }

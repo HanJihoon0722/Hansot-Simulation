@@ -1,4 +1,4 @@
-// 손에 들 수 있는 물건 하나의 상태(익힘 시간, 온도)와 위치 이동을 관리하는 컴포넌트
+// 손에 들 수 있는 물건 하나의 상태(익힘 시간, 온도)와 위치 이동을 관리하고, 설명 패널에 이름과 온도, 담긴 것을 알려 주는 컴포넌트
 using Dosirak.Data;
 using Dosirak.Interaction;
 using UnityEngine;
@@ -6,7 +6,7 @@ using UnityEngine;
 namespace Dosirak.Cooking
 {
     [RequireComponent(typeof(BoxCollider))]
-    public class Item : MonoBehaviour
+    public class Item : MonoBehaviour, IInfoSource
     {
         [SerializeField] private ItemData data;
         [SerializeField] private Transform visual;
@@ -147,6 +147,23 @@ namespace Dosirak.Cooking
         public void SetHittable(bool hittable) => box.enabled = hittable;
 
         // 같은 자리에 prefab 물건을 새로 두고 이 물건은 없앤다 (다 쓴 봉지가 쪼그라든 쓰레기로).
+        public static string DonenessLabel(Doneness d) => d == Doneness.Raw ? "덜 익음" : d == Doneness.Good ? "잘 익음" : "탐";
+
+        // 용기는 담긴 것을, 낱개는 자기 온도와 익힘을 보인다.
+        public void Describe(InfoSheet sheet)
+        {
+            if (data == null) return;
+            sheet.Title = data.DisplayName;
+            if (data.NeedsFridge && CookSeconds <= 0f) sheet.Cold = true;
+            if (TryGetComponent<PieceContainer>(out var contents))
+            {
+                contents.DescribeContents(sheet, true);
+                return;
+            }
+            if (IsCookable) sheet.Note = DonenessLabel(Doneness);
+            if (data.UsesTemperature) sheet.SetThermometer(Temperature, Frozen);
+        }
+
         public Item ReplaceWith(Item prefab)
         {
             var next = Instantiate(prefab, transform.parent, false);

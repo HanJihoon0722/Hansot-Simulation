@@ -43,7 +43,7 @@ namespace Dosirak.Player
         private float rotateHeldTime;
         private readonly List<Item> heldPieces = new List<Item>();
         private IPieceSource pieceOrigin;
-        private readonly List<string> promptParts = new List<string>();
+        private readonly List<ActionHint> hints = new List<ActionHint>();
         // 이번 프레임에 내려놓기 동작이 잡힌 물건. 미리보기를 보여 줄 대상이다.
         private Item placing;
         // 켜져 있으면 미리보기를 놓을 면 대신 칸 자리(slotPose)에 띄운다 (밧드를 워머 칸에 넣을 때).
@@ -58,7 +58,24 @@ namespace Dosirak.Player
         // 손에 든 낱개. 최대 maxPieces개.
         public IReadOnlyList<Item> HeldPieces => heldPieces;
         public GameObject Target { get; private set; }
-        public string Prompt { get; private set; } = "";
+        // 지금 할 수 있는 조작 안내. 설명 패널 맨 위에 보인다.
+        public IReadOnlyList<ActionHint> Hints => hints;
+        // PoC 씬 IMGUI용 글줄. Hints와 같은 내용이다.
+        public string Prompt
+        {
+            get
+            {
+                var parts = new List<string>();
+                foreach (var h in hints)
+                {
+                    var key = Key(h.Action) + (h.Alt != null ? "/" + Key(h.Alt) : "") + (h.Hold ? " 길게" : "");
+                    parts.Add($"[{key}] {h.Label}");
+                }
+                return string.Join("    ", parts);
+            }
+        }
+
+        private static string Key(InputAction action) => action.GetBindingDisplayString(InputBinding.DisplayStringOptions.DontIncludeInteractions);
         // 길게 누르기 진행률(0~1). F로 옮길 기구를 보며 누르거나 왼쪽 클릭으로 기름을 붓는 동안만 0보다 크다.
         public float CarryProgress { get; private set; }
 
@@ -113,7 +130,7 @@ namespace Dosirak.Player
             placePose = default;
             slotPreview = false;
             Target = null;
-            Prompt = "";
+            hints.Clear();
             if (!controller.IsActive) return false;
             var ray = new Ray(cam.transform.position, cam.transform.forward);
             if (!Physics.Raycast(ray, out var hit, reach))
@@ -146,13 +163,16 @@ namespace Dosirak.Player
             var movable = PlanCarry(look);
             if (slotPreview) placePose = slotPose;
 
-            promptParts.Clear();
-            if (pourTarget != null) promptParts.Add($"[{hand.GetBindingDisplayString()} 길게] 기름 붓기");
-            if (handAction != null) promptParts.Add($"[{hand.GetBindingDisplayString()}] {handLabel}");
-            if (wholeAction != null) promptParts.Add($"[{whole.GetBindingDisplayString()}] {wholeLabel}");
-            if (useAction != null) promptParts.Add($"[{use.GetBindingDisplayString()}] {useLabel}");
-            if (movable != null) promptParts.Add($"[{carry.GetBindingDisplayString(InputBinding.DisplayStringOptions.DontIncludeInteractions)} 길게] 옮기기");
-            Prompt = string.Join("    ", promptParts);
+            if (pourTarget != null) hints.Add(new ActionHint(hand, "기름 붓기", true));
+            // 왼쪽과 오른쪽 클릭이 같은 일을 하면 칩 하나에 둘 다 보인다.
+            if (handAction != null && wholeAction != null && handLabel == wholeLabel) hints.Add(new ActionHint(hand, handLabel, alt: whole));
+            else
+            {
+                if (handAction != null) hints.Add(new ActionHint(hand, handLabel));
+                if (wholeAction != null) hints.Add(new ActionHint(whole, wholeLabel));
+            }
+            if (useAction != null) hints.Add(new ActionHint(use, useLabel));
+            if (movable != null) hints.Add(new ActionHint(carry, "옮기기", true));
             if (movable != null && carry.IsInProgress()) CarryProgress = carry.GetTimeoutCompletionPercentage();
 
             if (pourTarget != null && hand.IsPressed()) Pour(pourTarget);
@@ -222,20 +242,15 @@ namespace Dosirak.Player
         private void RefreshCarrying()
         {
             Target = null;
+            hints.Clear();
             preview.Hide();
-            if (!controller.IsActive)
-            {
-                Prompt = "";
-                return;
-            }
+            if (!controller.IsActive) return;
             var ray = new Ray(cam.transform.position, cam.transform.forward);
-            promptParts.Clear();
             // 통째로 든 것(디스펜서, 박스)은 봉지처럼 오른쪽 클릭으로 내려놓는다. 취소는 없다.
             if (carrier.Carried.IsPack)
             {
                 if (carrier.Tick(ray, reach, whole.WasPressedThisFrame()))
-                    promptParts.Add($"[{whole.GetBindingDisplayString()}] 통째로 내려놓기");
-                Prompt = string.Join("    ", promptParts);
+                    hints.Add(new ActionHint(whole, "통째로 내려놓기"));
                 return;
             }
             // F를 다시 누르거나 오른쪽 클릭으로 취소한다.
@@ -244,22 +259,20 @@ namespace Dosirak.Player
                 carrier.Cancel();
                 rotating = false;
                 controller.LookLocked = false;
-                Prompt = "";
                 return;
             }
             var canRotate = carrier.CanRotate;
             if (canRotate) UpdateRotate();
             if (carrier.UsesGrid && gridToggle.WasPressedThisFrame()) carrier.ToggleGrid();
             var canPlace = carrier.Tick(ray, reach, hand.WasPressedThisFrame());
-            if (canPlace) promptParts.Add($"[{hand.GetBindingDisplayString()}] 내려놓기");
+            if (canPlace) hints.Add(new ActionHint(hand, "내려놓기"));
             if (canRotate)
             {
-                var key = rotate.GetBindingDisplayString();
-                promptParts.Add($"[{key}] {rotateStep:0}도 돌리기    [{key} 길게] 마우스로 돌리기");
+                hints.Add(new ActionHint(rotate, $"{rotateStep:0}도 돌리기"));
+                hints.Add(new ActionHint(rotate, "마우스로 돌리기", true));
             }
-            if (carrier.UsesGrid) promptParts.Add($"[{gridToggle.GetBindingDisplayString()}] 그리드 {(carrier.GridOn ? "끄기" : "켜기")}");
-            promptParts.Add($"[{carry.GetBindingDisplayString(InputBinding.DisplayStringOptions.DontIncludeInteractions)}/{whole.GetBindingDisplayString()}] 취소");
-            Prompt = string.Join("    ", promptParts);
+            if (carrier.UsesGrid) hints.Add(new ActionHint(gridToggle, carrier.GridOn ? "그리드 끄기" : "그리드 켜기"));
+            hints.Add(new ActionHint(carry, "취소", alt: whole));
         }
 
         // R을 freeRotateHoldTime보다 짧게 누르면 다음 rotateStep도 배수로 돌린다.

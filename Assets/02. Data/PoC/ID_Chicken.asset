@@ -32,3 +32,5 @@ MonoBehaviour:
   slicedResult: {fileID: 11400000, guid: d05c1f6f938271545a20e94db5582366, type: 2}
   perBag: 10
   finish: {fileID: 0}
+  trash: 0
+  needsFridge: 1

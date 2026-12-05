@@ -1,10 +1,12 @@
 // 튀김기 기름통의 기름 양과 더러움. 식용유 통을 부어 채우고, 튀긴 만큼 더러워지며, 배유 밸브를 열어 뺀다
+using Dosirak.Interaction;
 using UnityEngine;
 
 namespace Dosirak.Cooking
 {
-    public class FryerOil : MonoBehaviour
+    public class FryerOil : MonoBehaviour, IInfoSource
     {
+        [SerializeField] private string displayName = "튀김기";
         [Header("부품")]
         [Tooltip("기름 덩어리. 원점이 기름통 바닥이고 y 배율 1이 가득 찬 높이다.")]
         [SerializeField] private Transform oil;
@@ -40,6 +42,13 @@ namespace Dosirak.Cooking
         public float Dirt { get; private set; }
         public bool ValveOpen { get; private set; }
         public float PourSeconds => pourSeconds;
+
+        public void Describe(InfoSheet sheet)
+        {
+            sheet.Title = displayName;
+            var state = ValveOpen ? "빼는 중" : !HasOil ? "없음" : Dirt >= 1f ? "갈아야 함" : $"깨끗함 {Mathf.RoundToInt((1f - Dirt) * 100f)}%";
+            sheet.AddRow(null, "기름", state);
+        }
         // 가득 차 있으면 튀긴다. 바구니를 새로 내리려면 기름이 덜 더러워야 한다.
         public bool HasOil => Level >= 1f;
         public bool CanLower => HasOil && Dirt < 1f;
