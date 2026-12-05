@@ -79,9 +79,9 @@ namespace Dosirak.Placement
         // 시선이 면에 닿은 점이 물건 바닥 중심이 된다. 면 끝에서는 물건이 면 밖으로 걸쳐도 된다.
         // 벽이나 다른 물건과 겹치면 옆으로 밀어 딱 붙인다. 밀린 바닥 중심이 면 밖이면 놓지 못한다.
         // 이 파일의 TryGet들은 겹쳐서 놓지 못할 때도 마지막 자리를 pose에 넣는다(빨간 미리보기용). 자리를 계산하지 못했으면 pose는 기본값이다.
-        // itemBox는 물건 루트 기준 충돌 상자다. pose는 물건 루트가 놓일 위치와 회전이다.
-        public bool TryGetPose(Ray ray, float maxDistance, Bounds itemBox, out Pose pose) =>
-            TryGetPose(ray, maxDistance, itemBox, Quaternion.LookRotation(transform.forward, transform.up),
+        // itemBox는 물건 루트 기준 충돌 상자다. pose는 물건 루트가 놓일 위치와 회전이다. yaw는 면 방향에서 더 돌리는 각도(도)다.
+        public bool TryGetPose(Ray ray, float maxDistance, Bounds itemBox, out Pose pose, float yaw = 0f) =>
+            TryGetPose(ray, maxDistance, itemBox, Quaternion.LookRotation(transform.forward, transform.up) * Quaternion.Euler(0f, yaw, 0f),
                 new Vector3(itemBox.center.x, itemBox.min.y, itemBox.center.z), out pose);
 
         // 조리 기구처럼 돌려서 놓는 것. rotation은 놓일 방향이다. 시선이 닿은 점에 충돌 상자 중심 대신 루트 원점(모델 바닥 중앙)을 놓아,

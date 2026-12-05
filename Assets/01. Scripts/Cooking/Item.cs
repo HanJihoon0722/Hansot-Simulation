@@ -15,6 +15,12 @@ namespace Dosirak.Cooking
         [Tooltip("손에 들 때 손 위치에서 더 옮기는 거리(m)와 돌리는 각도(도). 튀김 바구니는 손잡이가 몸 쪽으로 오게 180도 돌리고 앞으로 민다.")]
         [SerializeField] private Vector3 holdOffset;
         [SerializeField] private float holdYaw;
+        [Tooltip("손에 들 때 앞뒤로 기울이는 각도(도). 양수면 앞쪽이 내려간다.")]
+        [SerializeField] private float holdPitch;
+        [Tooltip("면에 내려놓을 때 면 방향에서 더 돌리는 각도(도). 튀김 바구니는 손잡이가 반대편으로 가게 180도.")]
+        [SerializeField] private float placeYaw;
+        [Tooltip("용기가 아니어도 낱개처럼 여러 개 들지 않고 하나만 드는 물건(식용유 통, 쓰레기). 오른쪽 클릭으로도 들고 내려놓는다.")]
+        [SerializeField] private bool single;
         [Header("얼어붙음. 다 식은 음식은 서리빛이 돌고 겉에 얼음 조각이 붙는다")]
         [SerializeField] private Color frostTint = new Color(0.86f, 0.94f, 1f);
         [Tooltip("원래 색에서 서리빛으로 섞는 정도(0~1).")]
@@ -55,8 +61,13 @@ namespace Dosirak.Cooking
         public bool KeepWarm { get; set; }
         // 원래 자리 (튀김기 칸의 바구니). 내용물을 전부 옮기면 이곳으로 돌아간다.
         public IItemReceiver Home { get; set; }
-        // 다른 물건을 담는 용기(봉지, 바구니, 보울 등)나 식용유 통이 아니면 낱개다.
-        public bool IsPiece => GetComponent<IItemReceiver>() == null && GetComponent<OilCan>() == null;
+        // 다른 물건을 담는 용기(봉지, 바구니, 보울 등)나 하나만 드는 물건(식용유 통, 쓰레기)이 아니면 낱개다.
+        public bool IsPiece => GetComponent<IItemReceiver>() == null && !single;
+        // 하나만 드는 물건. 왼쪽 클릭과 오른쪽 클릭 모두 들고 내려놓는다.
+        public bool Single => single;
+        public float PlaceYaw => placeYaw;
+        // 다른 물건으로 바뀌었으면 그 물건 (다 쓴 봉지가 쓰레기로). 손에 들고 있었으면 새 물건을 대신 든다.
+        public Item ReplacedBy { get; private set; }
 
         private void Awake()
         {
@@ -109,7 +120,7 @@ namespace Dosirak.Cooking
         {
             transform.SetParent(holdPoint, false);
             transform.localPosition = holdOffset;
-            transform.localRotation = Quaternion.Euler(0f, holdYaw, 0f);
+            transform.localRotation = Quaternion.Euler(holdPitch, holdYaw, 0f);
             box.enabled = false;
         }
 
@@ -134,6 +145,17 @@ namespace Dosirak.Cooking
         }
 
         public void SetHittable(bool hittable) => box.enabled = hittable;
+
+        // 같은 자리에 prefab 물건을 새로 두고 이 물건은 없앤다 (다 쓴 봉지가 쪼그라든 쓰레기로).
+        public Item ReplaceWith(Item prefab)
+        {
+            var next = Instantiate(prefab, transform.parent, false);
+            next.transform.SetPositionAndRotation(transform.position, transform.rotation);
+            next.SetHittable(box.enabled);
+            ReplacedBy = next;
+            Destroy(gameObject);
+            return next;
+        }
 
         public void HideAll() => SetVisible(false);
 

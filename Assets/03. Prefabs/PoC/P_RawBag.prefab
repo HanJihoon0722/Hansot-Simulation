@@ -70,6 +70,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Cooking.Item
   data: {fileID: 0}
   visual: {fileID: 5660510440982066408}
+  keepBox: 0
+  holdOffset: {x: 0, y: 0, z: 0}
+  holdYaw: 0
+  holdPitch: 0
+  placeYaw: 0
+  single: 0
+  frostTint: {r: 0.86, g: 0.94, b: 1, a: 1}
+  frostAmount: 0.55
+  frostSmoothness: 0.8
+  frostGlow: 0.12
+  iceMesh: {fileID: 0}
+  iceMaterial: {fileID: 0}
+  iceCount: 28
+  iceScale: {x: 1, y: 1.6}
 --- !u!114 &871989329132375019
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -87,6 +101,7 @@ MonoBehaviour:
   acceptsPieces: 0
   goodOnly: 0
   cookableOnly: 0
+  rejectFrozen: 0
   hidePieces: 0
   takeByHand: 1
   columns: 2
@@ -101,6 +116,7 @@ MonoBehaviour:
   tilt: 8
   pieceScale: 0.8
   fillPiece: {fileID: 0}
+  emptyResult: {fileID: 7116936772832554884, guid: c15462d3ad7b28b428dba124aa0804d9, type: 3}
 --- !u!1 &7182349416332379335
 GameObject:
   m_ObjectHideFlags: 0

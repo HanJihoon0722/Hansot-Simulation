@@ -71,6 +71,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Cooking.Item
   data: {fileID: 11400000, guid: 9843934ddb30e5446bc1552daa83cf20, type: 2}
   visual: {fileID: 4521306982137825005}
+  keepBox: 0
+  holdOffset: {x: 0, y: 0, z: 0}
+  holdYaw: 0
+  holdPitch: 0
+  placeYaw: 0
+  single: 1
+  frostTint: {r: 0.86, g: 0.94, b: 1, a: 1}
+  frostAmount: 0.55
+  frostSmoothness: 0.8
+  frostGlow: 0.12
+  iceMesh: {fileID: 0}
+  iceMaterial: {fileID: 0}
+  iceCount: 28
+  iceScale: {x: 1, y: 1.6}
 --- !u!114 &4704147302148241122
 MonoBehaviour:
   m_ObjectHideFlags: 0

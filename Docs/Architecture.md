@@ -1,6 +1,6 @@
 # 코드 구조 (Architecture)
 
-> 상태: v0.17. `ItemData.icon`, `CookProfileData.gaugeSeconds`, 바구니 천천히 내리기(`FryerSlot.lowerSeconds`), 워머 칸 미리보기와 왼쪽 클릭 넣기, 튀김 진행 게이지를 넣었다. 새 인터페이스와 SO 종류는 없다. v0.16에서 워머가 밧드를 받아 천천히 데우고, 다 식은 음식이 얼어붙는 `Item.Frozen`과 오른쪽 음식 상태 패널(`FoodStatusPanel`)을 넣었다. 새 인터페이스와 SO 종류는 없다. v0.15에서 밧드의 썬 치킨을 낱개 조각 더미로 보이는 `PiecePile`과, `Item`의 충돌 상자 고정(`keepBox`)과 드는 자세(`holdOffset`, `holdYaw`)를 넣었다. 새 인터페이스와 SO 종류는 없다. v0.14에서 튀김기 기름(`FryerOil`, `FryerValve`)과 식용유 통(`OilCan`)을 넣었다. 새 인터페이스와 SO 종류는 없다. v0.13에서 치킨 슬라이서 기계(`ChickenSlicer`)와 공용 밧드를 넣었다. v0.12에서 `PieceContainer`에 흩어 담기(`scatter`, `scatterHeight`, `randomYaw`, `tilt`)와 용기 안 크기(`pieceScale`)를 넣었다. v0.11에서 튀김류 공통 구조(`ItemData` 메시 변형, `CookProfileData` 단계별 머티리얼)를 넣었다.
+> 상태: v0.19. 쓰레기와 쓰레기통(`TrashBin`)을 넣었다. 다 빈 봉지는 `PieceContainer.emptyResult`로 바뀌고(`Item.ReplaceWith`), 하나만 드는 물건은 `Item.single`로 표시해 `PlayerInteractor`가 `OilCan`을 직접 보지 않는다. 바구니 드는 기울기(`holdPitch`)와 내려놓는 방향(`placeYaw`)을 넣었다. 새 인터페이스와 SO 종류는 없다. v0.18에서 새 인터페이스 `IMachineInput`(기계 투입구)을 넣었다. 치킨 슬라이서는 왼쪽 클릭으로 넣고 오른쪽 클릭으로 다시 꺼내며, 워머 칸 미리보기도 이 인터페이스로 옮겨 `PlayerInteractor`가 `WarmerSlot`을 직접 보지 않는다. 튀김 게이지는 내린 바구니(`FryerSlot.Basket`)도 보이고 개수는 뺐다. v0.17에서 `ItemData.icon`, `CookProfileData.gaugeSeconds`, 바구니 천천히 내리기(`FryerSlot.lowerSeconds`), 워머 칸 미리보기와 왼쪽 클릭 넣기, 튀김 진행 게이지를 넣었다. 새 인터페이스와 SO 종류는 없다. v0.16에서 워머가 밧드를 받아 천천히 데우고, 다 식은 음식이 얼어붙는 `Item.Frozen`과 오른쪽 음식 상태 패널(`FoodStatusPanel`)을 넣었다. 새 인터페이스와 SO 종류는 없다. v0.15에서 밧드의 썬 치킨을 낱개 조각 더미로 보이는 `PiecePile`과, `Item`의 충돌 상자 고정(`keepBox`)과 드는 자세(`holdOffset`, `holdYaw`)를 넣었다. 새 인터페이스와 SO 종류는 없다. v0.14에서 튀김기 기름(`FryerOil`, `FryerValve`)과 식용유 통(`OilCan`)을 넣었다. 새 인터페이스와 SO 종류는 없다. v0.13에서 치킨 슬라이서 기계(`ChickenSlicer`)와 공용 밧드를 넣었다. v0.12에서 `PieceContainer`에 흩어 담기(`scatter`, `scatterHeight`, `randomYaw`, `tilt`)와 용기 안 크기(`pieceScale`)를 넣었다. v0.11에서 튀김류 공통 구조(`ItemData` 메시 변형, `CookProfileData` 단계별 머티리얼)를 넣었다.
 > 새 인터페이스나 SO 종류를 추가할 때는 이 문서를 먼저 고치고 사용자에게 알린다.
 
 ---
@@ -40,7 +40,8 @@
 | 이름 | 역할 | 구현 |
 |---|---|---|
 | `IPieceSource` | 왼쪽 클릭으로 1개를 꺼내 준다. 다음에 나올 종류(`NextKind`)를 알려 주고, 도구가 필요하면 도구를 확인한다. 꺼낸 것을 다시 받는 것(`CanReturn`, `Return`)도 맡는다 | `PieceContainer`, `PieceDispenser`(지단 통, 뚜껑 더미, 보울 더미, 봉투 더미, 밥솥 등), `Slicer`(완료된 것) |
-| `IItemReceiver` | 손에 든 물건이나 낱개를 받을 수 있는지 판정하고 받는다 | `PieceContainer`, `FryerSlot`, `WarmerSlot`, `CardboardBox`(봉지), `Slicer`, `ChickenSlicer`(밧드, 치킨), `BowlContainer`, `BagContainer`, `Customer` |
+| `IItemReceiver` | 손에 든 물건이나 낱개를 받을 수 있는지 판정하고 받는다 | `PieceContainer`, `FryerSlot`, `WarmerSlot`, `CardboardBox`(봉지), `Slicer`, `ChickenSlicer`(밧드, 치킨), `BowlContainer`, `BagContainer`, `Customer`, `TrashBin`(쓰레기, 음식 낱개) |
+| `IMachineInput` | `IItemReceiver`를 넓힌 기계 투입구. 손에 든 것을 왼쪽 클릭으로 넣고(낱개와 통째로 든 용기 모두), 넣은 것을 오른쪽 클릭으로 다시 꺼낸다(`CanUnload`, `Unload`). 넣기 전 미리보기 자리(`TryGetPreviewPose`)를 알려 준다 | `ChickenSlicer`(치킨 꺼내기, 미리보기 없음), `WarmerSlot`(미리보기, 밧드는 직접 집으므로 꺼내기 없음) |
 | `IInteractable` | E 키로 기구를 조작한다. 프롬프트 문구(`UseLabel`)를 가진다. 문구가 비어 있으면 지금은 조작할 수 없다 | `FryerSlot`(바구니 내리기와 올리기), `FryerValve`(배유 밸브 열기와 닫기), `ChickenSlicer`(슬라이서 켜기), `CardboardBox`(상자 열기와 닫기), `ShopTerminal`(구매 창 열기), `DeliveryBox`(상자 풀기) |
 
 - v0.4에서 `IGrabbable`을 지웠다. 손 동작이 왼쪽 클릭 기본으로 바뀌면서, 놓여 있는 물건을 드는 일은 `Item`을 직접 보고 처리하면 충분해졌다. 보울 더미, 봉투 더미도 왼쪽 클릭으로 1개씩 꺼내므로 `PieceDispenser`가 맡는다. 예전 `Dispenser`도 지웠다.
@@ -82,17 +83,17 @@
 - `PiecePile`은 매 프레임 조각의 머티리얼을 물건 머티리얼과 맞춰, 밧드에 담긴 채 얼어붙은 썬 치킨도 서리빛으로 바뀐다. 조각에는 얼음 조각을 붙이지 않는다.
 - 얼어붙은 음식은 `rejectFrozen`이 켜진 용기(튀김 바구니)와 워머 칸에 든 용기가 받지 않는다. `FryerSlot`은 얼어붙은 것이 든 바구니를 내리지 않는다. `ChickenSlicer`와 `Slicer`는 얼어붙은 치킨을 받지 않는다. `WarmerSlot`은 얼어붙은 것이나 잘 익지 않은 것이 하나라도 든 용기를 받지 않는다(`PieceContainer.HasFrozen`, `AllGood`).
 - `FryerSlot`은 바구니를 `lowerSeconds`(0.8초)에 걸쳐 내린다. 내린 정도를 일정하게 옮기고 깊이는 그 제곱이라 내릴 때는 천천히 출발한다(Ease In). 끝까지 내려간 뒤부터 익힌다.
-- 밧드를 들고 워머 칸을 보면 `PlayerInteractor`가 칸의 `SocketPose`에 내려놓기 미리보기를 띄우고, 왼쪽 클릭(넣기)과 오른쪽 클릭(통째로 넣기) 모두 칸에 넣는다. 식용유 통은 오른쪽 클릭으로도 들고 내려놓는다.
+- 밧드를 들고 워머 칸을 보면 `PlayerInteractor`가 `IMachineInput.TryGetPreviewPose`가 준 칸 자리에 내려놓기 미리보기를 띄우고, 왼쪽 클릭(넣기)과 오른쪽 클릭(통째로 넣기) 모두 칸에 넣는다. 식용유 통은 오른쪽 클릭으로도 들고 내려놓는다.
 - 워머 칸은 비어 있을 때만 칸 상자(`emptyHitBox`)로 시선을 받고, 밧드가 들어오면 그 상자를 꺼서 밧드를 직접 집게 한다. 워머 몸통은 아래 받침과 위 덮개 상자만 둔다.
 - `PieceContainer`는 낱개를 `columns`열 격자로 깐다. 좌우 간격은 `spacing`, 앞뒤 간격은 `rowSpacing`(0이면 `spacing`)이다. `perLayer`가 0보다 크면 한 층에 그 개수씩 깔고 `layerHeight`씩 위로 쌓는다. 가라아게 봉지는 `hidePieces`를 끄고 한 층에 6개씩 담아, 투명 창으로 남은 개수가 보인다.
 - 흩어 담기 값이 있으면 칸마다 위치(`scatter`, `scatterHeight`), 방향(`randomYaw`), 기울기(`tilt`)를 무작위로 흐트러뜨려 정갈한 격자로 보이지 않게 한다. 무작위 값은 용기마다 정한 씨앗과 칸 번호로 정해서, 낱개를 꺼내도 남은 것이 흔들리지 않는다.
 - `pieceScale`은 용기 안에 있는 동안만 낱개 크기에 곱한다. 꺼내면 원래 크기로 돌아온다. 가라아게 봉지는 0.8이다.
 - `PiecePile`이 붙은 용기(공용 밧드)는 `kind`(썬 치킨)가 담기면 물건을 숨기고 물건 1개당 `piecesPerItem`(7)개의 낱개 조각 메시를 대신 보인다. 조각 자리는 에디터에서 Unity 물리로 밧드에 7조각씩 5번 떨어뜨려 구워 둔 위치와 회전 목록이고, 더미 모양 `pileCount`(4)개를 이어 붙여 저장했다. 7조각 묶음마다 가운데 조각 메시 5개와 끝 조각 메시 2개를 넣어 구웠다. 빈 밧드에 처음 담길 때 더미 하나를 고르고, 담긴 순서대로 아래 조각부터 채운다. 꺼내면 마지막 물건이 빠지므로 맨 위 7조각이 사라진다. 조각은 물건의 머티리얼(튀김옷 익힘 색, 속살)을 그대로 쓰고 충돌체가 없어, 시선은 밧드에 맞는다.
 - 낱개는 용기(`PieceContainer`) 안에 있는 동안 충돌체가 꺼진다. 시선은 용기에 맞고, 용기가 꺼내기와 넣기를 처리한다.
-- 손은 "물건 1개" 또는 "낱개 최대 3개" 중 하나만 든다. 낱개를 들고 왼쪽 클릭을 하면, 바라보는 대상이 그 낱개를 꺼낸 곳일 때만 더 꺼내고 아니면 넣거나 1개 내려놓는다.
-- `PieceContainer.takeByHand`가 켜진 용기(가라아게 봉지, 튀김 바구니, 워머 트레이)만 오른쪽 클릭으로 통째로 든다. 꺼져 있는 주걱은 왼쪽 클릭으로 든다.
+- 손은 "물건 1개" 또는 "낱개 최대 3개" 중 하나만 든다. 낱개를 들고 왼쪽 클릭을 하면, 바라보는 대상이 그 낱개를 꺼낸 곳일 때만 더 꺼내고, 기계 투입구(`IMachineInput`)면 넣고, 아니면 1개 내려놓는다. 그 밖의 대상에 넣기는 오른쪽 클릭이다.
+- `PieceContainer.takeByHand`가 켜진 용기(가라아게 봉지, 튀김 바구니, 밧드)만 오른쪽 클릭으로 통째로 든다. 꺼져 있는 주걱은 왼쪽 클릭으로 든다.
 - `ChickenSlicer`는 Main 씬의 치킨 슬라이서 기계다. PoC 씬의 `Slicer`는 그대로 둔다.
-  - 꺼져 있을 때 치킨(`slicedResult`가 있는 낱개)을 `sliceSecondsByCount` 길이(3개)까지 받아 `slotOffsets` 자리에 차례로 놓는다. 밧드가 있고, 밧드에 받은 개수만큼 자리가 남아 있어야 받는다.
+  - 꺼져 있을 때 치킨(`slicedResult`가 있는 낱개)을 `sliceSecondsByCount` 길이(3개)까지 받아 `slotOffsets` 자리에 차례로 놓는다. 밧드가 있고, 밧드에 받은 개수만큼 자리가 남아 있어야 받는다. `IMachineInput`이라 왼쪽 클릭으로 넣고, 돌기 전에는 맨손 오른쪽 클릭으로 마지막에 넣은 치킨부터 다시 꺼낸다.
   - E(`IInteractable`)는 치킨이 들어 있고 돌지 않을 때만 보인다. 누르면 넣은 개수에 맞는 `sliceSecondsByCount` 시간(1개 2초, 2개 3.75초, 3개 5초) 동안 돌고, 다 갈리면 저절로 꺼진다.
   - 아래 받침판에 공용 밧드(`ID_GNPan`)를 하나 받는다. 밧드는 `PieceContainer`(`takeByHand`)를 가진 `Item`이라 오른쪽 클릭으로 통째로 꺼낸다.
   - 켜져 있는 동안 좌우 두 드럼은 로컬 Z축(앞뒤로 뻗은 축)으로 서로 반대로 돌아 윗면이 가운데로 말려 들어간다. 방향은 드럼의 로컬 x 부호로 정한다.
@@ -105,8 +106,11 @@
   - 기름 덩어리(`SM_Equip_FryerOil`)는 원점이 기름통 바닥이라 y 배율로 양을 보인다. 색은 `MaterialPropertyBlock`으로 깨끗한 색에서 더러운 색으로 섞고, 반투명이라 잠긴 튀김이 비쳐 보인다.
   - 튀김기 충돌체는 루트 상자 하나가 아니라 `충돌체` 아래 벽과 판 여러 개다. 기름통 안의 바구니 칸과 아래 통 안의 밸브를 시선으로 고를 수 있어야 하기 때문이다. 바구니 칸 충돌체는 기름 속(내린 바구니 높이)에 있고, 올린 바구니는 그 위에 있어 올린 바구니를 먼저 고른다.
 - `Item.keepBox`가 켜져 있으면 모델 크기로 충돌 상자를 맞추지 않고 프리팹 값을 쓴다. 튀김 바구니는 손잡이를 뺀 몸통(25.6 x 21 x 40cm)만 잡는다. 손잡이까지 잡으면 상자가 앞으로 길게 튀어나와 시선과 내려놓을 자리를 가로막기 때문이다.
-- `Item.holdOffset`, `holdYaw`는 손에 들 때 손 위치에서 더 옮기고 돌리는 값이다. 튀김 바구니는 손잡이가 몸 쪽으로 오게 180도 돌리고 0.2m 앞으로 민다.
-- `OilCan`이 붙은 `Item`은 용기가 아니어도 낱개가 아니다(`Item.IsPiece`). 그래서 왼쪽 클릭으로 들면 손에 하나만 든다.
+- `Item.holdOffset`, `holdYaw`, `holdPitch`는 손에 들 때 손 위치에서 더 옮기고 돌리고 기울이는 값이다. 튀김 바구니는 손잡이가 몸 쪽으로 오게 180도 돌리고, 0.2m 앞으로 0.08m 아래로 옮기고, 앞쪽이 12도 내려가게 기울인다.
+- `Item.placeYaw`는 면에 내려놓을 때 면 방향에서 더 돌리는 각도다(`PlaceSurface.TryGetPose`의 `yaw`). 튀김 바구니는 180도라 손잡이가 반대편으로 간다.
+- `Item.single`이 켜진 물건(식용유 통, 쓰레기)은 용기가 아니어도 낱개가 아니다(`Item.IsPiece`). 손에 하나만 들고, 왼쪽 클릭과 오른쪽 클릭 모두 들기, 내려놓기, 넣기(쓰레기통에 버리기)를 한다.
+- `PieceContainer.emptyResult`가 있으면 마지막 낱개를 꺼내거나 전부 옮긴 순간 `Item.ReplaceWith`로 같은 자리에 그 물건(`P_Pack_KaraageBagEmpty`)을 만들고 자기를 없앤다. 없앤 물건의 `ReplacedBy`에 새 물건을 적어 두고, `PlayerInteractor`는 매 프레임 처음에 손에 든 물건이 바뀌었으면 새 물건을 든다.
+- `ItemData.trash`가 켜진 물건이 쓰레기다(빈 봉지 `ID_KaraageBagEmpty`). `TrashBin`은 쓰레기와 음식 낱개(`ItemData.IsFood`, 조리하거나 온도를 쓰는 것)를 받아 없애고, 회전 뚜껑(`flap`, 로컬 X축)을 `swingAngle`에서 줄어들며 `swingCount`번 흔들다 `swingSeconds`에 멈춘다. 쓰레기통 프리팹(`P_Furn_TrashBin`)은 `Movable`(`Appliance`)이다. 버리기 안내 문구는 `PlayerInteractor.ReceiveLabel`이 정한다.
 - `FryerSlot`이 바구니를 받으면 바구니의 `Item.Home`에 자기를 적어 둔다. 바구니 내용물을 워머로 전부 옮기면 바구니가 `Home`으로 돌아간다.
 - 만족도는 `Customer`가 봉투 안의 완성 메뉴를 보고 계산한다. 익힘, 온도, 포장 정확도에 가중치를 곱해 별 1~5개로 바꾼다.
 
@@ -245,8 +249,8 @@ GDD 7장 "PC 구매와 택배"의 구조다. 새 인터페이스는 만들지 �
 |---|---|---|
 | Move | WASD | 이동 |
 | Look | 마우스 이동 | 시선 |
-| Hand | 마우스 왼쪽 | 기본 손 동작. 꺼내기, 넣기, 들기, 내려놓기, 담기, 건네기. 식용유 통을 들고 튀김기를 보며 누르고 있으면 기름 붓기 |
-| Whole | 마우스 오른쪽 | 낱개를 꺼낼 수 있는 용기를 통째로 들고 내려놓기, 전부 옮기기. 낱개를 꺼낸 봉지에 다시 넣기. 디스펜서, 종이 박스, 주걱 홈(`Pack`) 통째로 들고 내려놓기 |
+| Hand | 마우스 왼쪽 | 기본 손 동작. 꺼내기, 넣기(든 용기에서 1개, 기계 투입구에 넣기), 들기, 내려놓기, 담기, 건네기. 식용유 통을 들고 튀김기를 보며 누르고 있으면 기름 붓기 |
+| Whole | 마우스 오른쪽 | 낱개를 꺼낼 수 있는 용기를 통째로 들고 내려놓기, 전부 옮기기. 든 낱개를 용기에 넣기와 꺼낸 곳에 다시 넣기. 기계 투입구에서 다시 꺼내기. 식용유 통 들고 내려놓기. 디스펜서, 종이 박스, 주걱 홈(`Pack`) 통째로 들고 내려놓기 |
 | Use | E | 기구 조작. 튀김기 바구니 내리기와 올리기, 배유 밸브 열기와 닫기, 슬라이서 켜기, 박스 열기와 닫기, PC 구매 창 열기, 택배 상자 풀기 |
 | Carry | F (길게 누르기, Hold) | 가구와 조리 기구 들기. 들고 있을 때 짧게 누르면 취소(오른쪽 클릭으로도 취소) |
 | Rotate | R | 가구, 깔개, 조리 기구를 든 동안 짧게 누르면 45도 돌리기, 0.2초 넘게 누르고 있으면 마우스 좌우로 제자리에서 자유롭게 돌리기 |
@@ -261,7 +265,7 @@ GDD 7장 "PC 구매와 택배"의 구조다. 새 인터페이스는 만들지 �
 - 화면 안내 문구의 키 이름은 액션 바인딩에서 읽어 온다. 키를 바꾸면 안내도 같이 바뀐다.
 - 이동 수치(걷기, 달리기, 앉아 걷기 속도, 점프 높이, 서 있는 키와 앉은 키, 눈높이)는 `PlayerController` 인스펙터 값이다.
 - 메인 씬은 `PlayerHud`가 조준점과 안내 문구를 TMP(배민 주아체)로 보여 준다.
-- `FoodStatusPanel`이 화면 오른쪽에 음식 이름, 체온계, 온도, 익힘을 보여 준다. 조준한 물건이 온도를 쓰는 음식이나 그 음식이 든 용기면 그것을, 아니면 손에 든 것을 보인다. 용기는 담긴 것 중 가장 차가운 것의 온도와 개수를 보인다. 체온계는 아래 파랑에서 위 빨강으로 가는 그림(`T_UI_ThermoGradient`)을 아래부터 온도만큼 채운다. 점수는 보여 주지 않는다. 점수 계산은 `Customer` 한 곳에만 둔다. 담긴 종류의 `ItemData.icon`을 이름 옆에 보인다. 튀김기(`FryerSlot`)에 걸린 바구니는 온도 묶음 대신 튀김 진행 게이지 묶음을 보인다. 게이지는 담긴 것의 평균 `CookSeconds`를 `gaugeSeconds`로 나눈 값이고, `goodFrom`과 `burntFrom` 자리에 선만 긋는다. 익힘 글씨는 쓰지 않는다. PoC 씬은 그대로 `PoCHud`(IMGUI)를 쓴다.
+- `FoodStatusPanel`이 화면 오른쪽에 음식 이름, 체온계, 온도, 익힘을 보여 준다. 조준한 물건이 온도를 쓰는 음식이나 그 음식이 든 용기면 그것을, 아니면 손에 든 것을 보인다. 용기는 담긴 것 중 가장 차가운 것의 온도를 보이고, 개수는 보이지 않는다. 체온계는 아래 파랑에서 위 빨강으로 가는 그림(`T_UI_ThermoGradient`)을 아래부터 온도만큼 채운다. 점수는 보여 주지 않는다. 점수 계산은 `Customer` 한 곳에만 둔다. 담긴 종류의 `ItemData.icon`을 이름 옆에 보인다. 튀김기(`FryerSlot`)에 걸린 바구니는 온도 묶음 대신 튀김 진행 게이지 묶음을 보인다. 기름에 내린 바구니는 충돌체가 꺼져 시선이 칸에 맞으므로, 칸을 보면 `FryerSlot.Basket`을 보인다. 채움 이미지는 Filled라 스프라이트(`T_UI_White`)가 있어야 차오른다. %는 막대 안 왼쪽에, 선은 채움 영역 높이에 맞춘 2px로 둔다. 게이지는 담긴 것의 평균 `CookSeconds`를 `gaugeSeconds`로 나눈 값이고, `goodFrom`과 `burntFrom` 자리에 선만 긋는다. 익힘 글씨는 쓰지 않는다. PoC 씬은 그대로 `PoCHud`(IMGUI)를 쓴다.
 
 ---
 

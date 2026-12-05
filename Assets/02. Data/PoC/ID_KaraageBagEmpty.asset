@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fe1739b272232248891878cabe067f3, type: 3}
+  m_Name: ID_KaraageBagEmpty
+  m_EditorClassIdentifier: Assembly-CSharp::Dosirak.Data.ItemData
+  displayName: "\uBE48 \uBD09\uC9C0"
+  mesh: {fileID: -2924158625301413371, guid: b9d18b7091c18964b9abd0ca3e1622fc, type: 3}
+  meshVariants: []
+  scale: {x: 1, y: 1, z: 1}
+  color: {r: 1, g: 1, b: 1, a: 1}
+  materials:
+  - {fileID: 2100000, guid: 8f3addf84613bef4d8480f6d8c663953, type: 2}
+  icon: {fileID: 0}
+  usesTemperature: 0
+  startsHot: 0
+  holdSeconds: 60
+  coolPerSecond: 0.05
+  cookProfile: {fileID: 0}
+  slicedResult: {fileID: 0}
+  perBag: 1
+  finish: {fileID: 0}
+  trash: 1

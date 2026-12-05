@@ -41,6 +41,8 @@ namespace Dosirak.Cooking
         [SerializeField] private float pieceScale = 1f;
         [Tooltip("씬에 미리 놓아 둔 봉지만. 시작할 때 이 프리팹으로 fixedKind를 1봉지 개수만큼 채운다.")]
         [SerializeField] private Item fillPiece;
+        [Tooltip("다 비면 이 물건으로 바뀐다 (가라아게 봉지가 쪼그라든 빈 봉지 쓰레기로). 비워 두면 그대로 남는다.")]
+        [SerializeField] private Item emptyResult;
 
         private readonly List<Item> pieces = new List<Item>();
         private bool keepWarm;
@@ -125,7 +127,15 @@ namespace Dosirak.Cooking
             item.transform.localScale = Vector3.one;
             item.ShowAll();
             RefreshPile();
+            ReplaceIfEmpty();
             return item;
+        }
+
+        // 다 비었고 바뀔 물건이 정해져 있으면 그 물건으로 바뀐다.
+        private void ReplaceIfEmpty()
+        {
+            if (emptyResult == null || pieces.Count > 0) return;
+            GetComponent<Item>().ReplaceWith(emptyResult);
         }
 
         // 다른 용기에서 받을 수 있는 낱개를 전부 옮겨 온다 (바구니에서 워머 트레이로).
@@ -146,6 +156,7 @@ namespace Dosirak.Cooking
                 other.Layout();
                 Receive(item);
             }
+            other.ReplaceIfEmpty();
         }
 
         public void SetKeepWarm(bool value)

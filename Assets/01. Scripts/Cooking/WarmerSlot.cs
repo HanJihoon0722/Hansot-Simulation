@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Dosirak.Cooking
 {
-    public class WarmerSlot : MonoBehaviour, IItemReceiver
+    public class WarmerSlot : MonoBehaviour, IMachineInput
     {
         [Tooltip("이 칸이 받는 용기 종류 (메인 씬은 공용 밧드, PoC는 워머 트레이).")]
         [SerializeField] private ItemData trayKind;
@@ -20,8 +20,8 @@ namespace Dosirak.Cooking
         private PieceContainer contents;
 
         public PieceContainer Contents => contents;
-        // 용기가 들어가 놓이는 자리. 넣기 전에 반투명 미리보기를 이 자리에 띄운다.
-        public Pose SocketPose => new Pose(socket.position, socket.rotation);
+        // 밧드가 들어오면 밧드를 직접 집으므로 칸에서 따로 꺼내지 않는다.
+        public bool CanUnload => false;
 
         // Item.Awake가 끝난 뒤에 넣어야 해서 Start에서 처리한다.
         private void Start()
@@ -52,6 +52,15 @@ namespace Dosirak.Cooking
             contents.SetKeepWarm(true);
             item.PutInto(socket, Vector3.zero, true);
         }
+
+        // 밧드가 들어가 놓이는 자리에 반투명 미리보기를 띄운다.
+        public bool TryGetPreviewPose(Item item, out Pose pose)
+        {
+            pose = new Pose(socket.position, socket.rotation);
+            return true;
+        }
+
+        public Item Unload() => null;
 
         private void Release()
         {

@@ -44,6 +44,9 @@ namespace Dosirak.Player
         {
             var target = interactor.Target != null ? interactor.Target.GetComponent<Item>() : null;
             if (IsFood(target)) return target;
+            // 기름에 내린 바구니는 시선을 받지 않으므로, 튀김기 칸을 보면 그 칸의 바구니를 보여 준다.
+            var slot = interactor.Target != null ? interactor.Target.GetComponentInParent<FryerSlot>() : null;
+            if (slot != null && IsFood(slot.Basket)) return slot.Basket;
             if (IsFood(interactor.HeldWhole)) return interactor.HeldWhole;
             var held = interactor.HeldPieces;
             return held.Count > 0 && IsFood(held[held.Count - 1]) ? held[held.Count - 1] : null;
@@ -56,12 +59,12 @@ namespace Dosirak.Player
             return item.Data != null && item.Data.UsesTemperature;
         }
 
-        // 용기는 담긴 것 중 가장 차가운 것의 온도와 개수를, 낱개는 그 하나를 보여 준다.
+        // 용기는 담긴 것 중 가장 차가운 것의 온도를, 낱개는 그 하나를 보여 준다.
         private bool Fill(Item item)
         {
             var c = item.GetComponent<PieceContainer>();
             var kind = c != null ? c.Last.Data : item.Data;
-            title.text = c != null ? $"{kind.DisplayName} {c.Count}개" : kind.DisplayName;
+            title.text = kind.DisplayName;
             icon.texture = kind.Icon;
             icon.gameObject.SetActive(kind.Icon != null);
 

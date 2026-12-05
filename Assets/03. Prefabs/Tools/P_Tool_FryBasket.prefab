@@ -71,11 +71,15 @@ MonoBehaviour:
   data: {fileID: 11400000, guid: 2f109c99e93fefa49abe010451795b1d, type: 2}
   visual: {fileID: 2534513095463676754}
   keepBox: 1
-  holdOffset: {x: 0, y: 0, z: 0.2}
+  holdOffset: {x: 0, y: -0.08, z: 0.2}
   holdYaw: 180
+  holdPitch: 12
+  placeYaw: 180
+  single: 0
   frostTint: {r: 0.82, g: 0.92, b: 1, a: 1}
   frostAmount: 0.6
   frostSmoothness: 0.8
+  frostGlow: 0.12
   iceMesh: {fileID: 0}
   iceMaterial: {fileID: 0}
   iceCount: 8
@@ -112,6 +116,7 @@ MonoBehaviour:
   tilt: 8
   pieceScale: 1
   fillPiece: {fileID: 0}
+  emptyResult: {fileID: 0}
 --- !u!1 &8099558200496459219
 GameObject:
   m_ObjectHideFlags: 0

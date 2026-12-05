@@ -24,6 +24,8 @@ namespace Dosirak.Cooking
 
         public bool IsLowered { get; private set; }
         public PieceContainer Contents => contents;
+        // 걸려 있는 바구니. 없으면 null.
+        public Item Basket => basket;
         // 기름이 없거나 너무 더러우면 내릴 수 없다. 얼어붙은 튀김이 들어 있어도 다시 튀길 수 없다.
         public string UseLabel => basket == null ? "" : IsLowered ? "바구니 올리기" : !CanLower ? "" : "바구니 내리기";
         private bool CanLower => (oil == null || oil.CanLower) && !contents.HasFrozen;

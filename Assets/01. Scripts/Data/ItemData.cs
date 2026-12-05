@@ -25,6 +25,8 @@ namespace Dosirak.Data
         [SerializeField] private int perBag = 1;
         [Tooltip("바닥재와 벽지 낱개만. 들고 바닥이나 벽에 쓰면 이 재질로 바뀐다.")]
         [SerializeField] private FinishData finish;
+        [Tooltip("쓰레기통에 버리는 쓰레기 (다 쓴 봉지).")]
+        [SerializeField] private bool trash;
 
         public string DisplayName => displayName;
         public Mesh Mesh => mesh;
@@ -42,5 +44,8 @@ namespace Dosirak.Data
         // 1봉지에 든 개수. 튀김 바구니와 워머 트레이의 최대량도 이 값이다.
         public int PerBag => Mathf.Max(1, perBag);
         public FinishData Finish => finish;
+        public bool IsTrash => trash;
+        // 쓰레기통에 버릴 수 있는 음식 (조리하거나 온도를 쓰는 것).
+        public bool IsFood => usesTemperature || cookProfile != null;
     }
 }

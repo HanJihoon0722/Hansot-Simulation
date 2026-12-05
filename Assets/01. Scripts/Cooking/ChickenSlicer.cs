@@ -1,4 +1,4 @@
-// 치킨을 최대 3개 넣고 E로 켜면 누름 뚜껑이 눌러 갈아 아래 밧드에 슬라이스를 떨어뜨리는 치킨 슬라이서 기계
+// 치킨을 최대 3개 넣고(왼쪽 클릭, 오른쪽 클릭으로 다시 꺼냄) E로 켜면 누름 뚜껑이 눌러 갈아 아래 밧드에 슬라이스를 떨어뜨리는 치킨 슬라이서 기계
 using System.Collections.Generic;
 using Dosirak.Data;
 using Dosirak.Interaction;
@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Dosirak.Cooking
 {
-    public class ChickenSlicer : MonoBehaviour, IInteractable, IItemReceiver
+    public class ChickenSlicer : MonoBehaviour, IInteractable, IMachineInput
     {
         [Header("부품")]
         [SerializeField] private Transform[] blades;
@@ -116,6 +116,23 @@ namespace Dosirak.Cooking
             }
             item.PutInto(hopper, slotOffsets[loaded.Count]);
             loaded.Add(item);
+        }
+
+        // 미리보기는 쓰지 않는다.
+        public bool TryGetPreviewPose(Item item, out Pose pose)
+        {
+            pose = default;
+            return false;
+        }
+
+        // 돌기 전에는 마지막에 넣은 치킨부터 다시 꺼낸다.
+        public bool CanUnload => !running && loaded.Count > 0;
+
+        public Item Unload()
+        {
+            var item = loaded[loaded.Count - 1];
+            loaded.RemoveAt(loaded.Count - 1);
+            return item;
         }
 
         private void ReleasePan()

@@ -89,6 +89,8 @@ namespace Dosirak.Player
 
         private void Update()
         {
+            // 든 봉지를 다 비워 쓰레기로 바뀌었으면 그 쓰레기를 든다.
+            if (!ReferenceEquals(HeldWhole, null) && HeldWhole.ReplacedBy != null) HoldWhole(HeldWhole.ReplacedBy);
             CarryProgress = 0f;
             if (carrier.IsCarrying)
             {
@@ -133,7 +135,7 @@ namespace Dosirak.Player
             // 놓을 물건은 든 물건 하나, 아니면 마지막에 든 낱개다.
             var toPlace = HeldWhole != null ? HeldWhole : heldPieces.Count > 0 ? heldPieces[heldPieces.Count - 1] : null;
             if (toPlace != null && hit.collider.TryGetComponent<PlaceSurface>(out var surface))
-                look.CanPlace = surface.TryGetPose(ray, reach, toPlace.LocalBox, out look.PlacePose);
+                look.CanPlace = surface.TryGetPose(ray, reach, toPlace.LocalBox, out look.PlacePose, toPlace.PlaceYaw);
             placePose = look.PlacePose;
             var pourTarget = PlanPour(hit.collider.GetComponentInParent<FryerOil>());
             if (pouringInto != null && pourTarget != pouringInto) CancelPour();
@@ -356,7 +358,17 @@ namespace Dosirak.Player
                 var source = look.Source;
                 return () => AddPiece(source.TakeOne(null), source);
             }
-            // 넣기는 오른쪽 클릭이다. 왼쪽 클릭은 꺼내기와 내려놓기만 한다.
+            // 기계 투입구(슬라이서)는 꺼낼 곳이 아니라 헷갈리지 않으므로 왼쪽 클릭으로 넣는다.
+            if (look.Receiver is IMachineInput machine && machine.CanReceive(last))
+            {
+                label = "넣기";
+                return () =>
+                {
+                    RemoveLastPiece();
+                    machine.Receive(last);
+                };
+            }
+            // 그 밖의 넣기는 오른쪽 클릭이다. 왼쪽 클릭은 꺼내기와 내려놓기만 한다.
             if (!look.CanPlace) return null;
             label = "내려놓기";
             placing = last;
@@ -375,15 +387,15 @@ namespace Dosirak.Player
             var heldContainer = held.GetComponent<PieceContainer>();
             var heldReceiver = held.GetComponent<IItemReceiver>();
 
-            // 밧드를 들고 워머 칸을 보면 왼쪽 클릭으로도 통째로 넣는다.
-            if (look.Receiver is WarmerSlot warmer && warmer.CanReceive(held))
+            // 기계 투입구(워머 칸, 슬라이서 받침판)는 왼쪽 클릭으로도 통째로 넣는다.
+            if (look.Receiver is IMachineInput machine && machine.CanReceive(held))
             {
                 label = "넣기";
-                PreviewAtSlot(held, warmer.SocketPose);
+                if (machine.TryGetPreviewPose(held, out var slot)) PreviewAtSlot(held, slot);
                 return () =>
                 {
                     HeldWhole = null;
-                    warmer.Receive(held);
+                    machine.Receive(held);
                 };
             }
             // 든 용기 안의 것을 대상에 1개 넣는다 (봉지에서 바구니로, 주걱에서 보울로).
@@ -423,7 +435,7 @@ namespace Dosirak.Player
             }
             if (!pack && look.Receiver != null && !ReferenceEquals(look.Receiver, heldReceiver) && look.Receiver.CanReceive(held))
             {
-                label = look.Receiver is Customer ? "건네기" : "넣기";
+                label = ReceiveLabel(look.Receiver);
                 var receiver = look.Receiver;
                 return () =>
                 {
@@ -442,7 +454,7 @@ namespace Dosirak.Player
             };
         }
 
-        // 오른쪽 클릭. 봉지, 바구니, 트레이, 디스펜서를 통째로 들고 내려놓기, 전부 옮기기. 든 낱개를 대상에 넣거나 꺼낸 곳에 다시 넣기.
+        // 오른쪽 클릭. 봉지, 바구니, 밧드, 디스펜서를 통째로 들고 내려놓기, 전부 옮기기. 든 낱개를 대상에 넣거나 꺼낸 곳에 다시 넣기. 기계 투입구에서 다시 꺼내기.
         private Action PlanWhole(Look look, out string label)
         {
             label = "";
@@ -455,12 +467,23 @@ namespace Dosirak.Player
                     var movable = look.Movable;
                     return () => carrier.PickUp(movable);
                 }
-                // 식용유 통은 오른쪽 클릭으로도 든다.
-                if (look.Item != null && look.Item.TryGetComponent<OilCan>(out _))
+                // 하나만 드는 물건(식용유 통, 쓰레기)은 오른쪽 클릭으로도 든다.
+                if (look.Item != null && look.Item.Single)
                 {
                     label = "들기";
                     var can = look.Item;
                     return () => HoldWhole(can);
+                }
+                // 기계 투입구에 넣은 것(슬라이서의 치킨)을 다시 꺼낸다.
+                if (look.Receiver is IMachineInput machine && machine.CanUnload)
+                {
+                    label = "꺼내기";
+                    return () =>
+                    {
+                        var unloaded = machine.Unload();
+                        if (unloaded.IsPiece) AddPiece(unloaded, null);
+                        else HoldWhole(unloaded);
+                    };
                 }
                 if (look.Item == null || !IsPack(look.Item)) return null;
                 label = "통째로 들기";
@@ -482,8 +505,9 @@ namespace Dosirak.Player
                         source.Return(last);
                     };
                 }
-                if (look.Receiver == null || !look.Receiver.CanReceive(last)) return null;
-                label = "넣기";
+                // 기계 투입구는 왼쪽 클릭으로 넣는다.
+                if (look.Receiver == null || look.Receiver is IMachineInput || !look.Receiver.CanReceive(last)) return null;
+                label = ReceiveLabel(look.Receiver);
                 var receiver = look.Receiver;
                 return () =>
                 {
@@ -495,8 +519,19 @@ namespace Dosirak.Player
             var held = HeldWhole;
             if (!IsPack(held))
             {
-                // 식용유 통은 오른쪽 클릭으로도 내려놓는다.
-                if (!held.TryGetComponent<OilCan>(out _) || !look.CanPlace) return null;
+                // 하나만 드는 물건(식용유 통, 쓰레기)은 오른쪽 클릭으로도 넣고(쓰레기통에 버리기) 내려놓는다.
+                if (!held.Single) return null;
+                if (look.Receiver != null && look.Receiver.CanReceive(held))
+                {
+                    label = ReceiveLabel(look.Receiver);
+                    var into = look.Receiver;
+                    return () =>
+                    {
+                        HeldWhole = null;
+                        into.Receive(held);
+                    };
+                }
+                if (!look.CanPlace) return null;
                 label = "내려놓기";
                 placing = held;
                 var canPose = look.PlacePose;
@@ -511,7 +546,7 @@ namespace Dosirak.Player
             {
                 label = "통째로 넣기";
                 var receiver = look.Receiver;
-                if (receiver is WarmerSlot slot) PreviewAtSlot(held, slot.SocketPose);
+                if (receiver is IMachineInput machine && machine.TryGetPreviewPose(held, out var slot)) PreviewAtSlot(held, slot);
                 return () =>
                 {
                     HeldWhole = null;
@@ -549,6 +584,10 @@ namespace Dosirak.Player
             slotPreview = true;
             slotPose = pose;
         }
+
+        // 대상에 넣는 동작의 안내 문구. 손님에게는 건네고 쓰레기통에는 버린다.
+        private static string ReceiveLabel(IItemReceiver receiver) =>
+            receiver is Customer ? "건네기" : receiver is TrashBin ? "버리기" : "넣기";
 
         // 하나씩 꺼낼 수 있는 용기(봉지, 바구니, 트레이)인지.
         private static bool IsPack(Item item) => item.TryGetComponent<PieceContainer>(out var container) && container.TakeByHand;
