@@ -80,7 +80,7 @@
 - 따뜻했던 음식이 식어 온도가 0이 되면 `Item.Frozen`이 켜진다. 날재료는 처음부터 0이어도 얼지 않는다. 얼어붙은 음식은 데워지지도(`Warm`), 익지도(`Cook`) 않는다.
 - 얼어붙으면 `Item`이 지금 머티리얼을 인스턴스로 복사해 `_BaseColor`를 `frostTint`로 `frostAmount`만큼 섞고, 매끈함(`frostSmoothness`)과 서리빛 발광(`frostGlow`)을 준다. 모델 꼭짓점 중 `iceCount`곳에 얼음 조각 메시(`SM_Food_IceShard`)를 바깥 방향으로 붙인다. 꼭짓점을 읽으므로 음식 FBX는 Read/Write를 켠다. 값은 낱개 프리팹(`P_Item`)의 인스펙터에 있다.
 - `PiecePile`은 매 프레임 조각의 머티리얼을 물건 머티리얼과 맞춰, 밧드에 담긴 채 얼어붙은 썬 치킨도 서리빛으로 바뀐다. 조각에는 얼음 조각을 붙이지 않는다.
-- 얼어붙은 음식은 `rejectFrozen`이 켜진 용기(튀김 바구니)와 워머 칸에 든 용기가 받지 않는다. `FryerSlot`은 얼어붙은 것이 든 바구니를 내리지 않는다. `WarmerSlot`은 얼어붙은 것이나 잘 익지 않은 것이 하나라도 든 용기를 받지 않는다(`PieceContainer.HasFrozen`, `AllGood`).
+- 얼어붙은 음식은 `rejectFrozen`이 켜진 용기(튀김 바구니)와 워머 칸에 든 용기가 받지 않는다. `FryerSlot`은 얼어붙은 것이 든 바구니를 내리지 않는다. `ChickenSlicer`와 `Slicer`는 얼어붙은 치킨을 받지 않는다. `WarmerSlot`은 얼어붙은 것이나 잘 익지 않은 것이 하나라도 든 용기를 받지 않는다(`PieceContainer.HasFrozen`, `AllGood`).
 - 워머 칸은 비어 있을 때만 칸 상자(`emptyHitBox`)로 시선을 받고, 밧드가 들어오면 그 상자를 꺼서 밧드를 직접 집게 한다. 워머 몸통은 아래 받침과 위 덮개 상자만 둔다.
 - `PieceContainer`는 낱개를 `columns`열 격자로 깐다. 좌우 간격은 `spacing`, 앞뒤 간격은 `rowSpacing`(0이면 `spacing`)이다. `perLayer`가 0보다 크면 한 층에 그 개수씩 깔고 `layerHeight`씩 위로 쌓는다. 가라아게 봉지는 `hidePieces`를 끄고 한 층에 6개씩 담아, 투명 창으로 남은 개수가 보인다.
 - 흩어 담기 값이 있으면 칸마다 위치(`scatter`, `scatterHeight`), 방향(`randomYaw`), 기울기(`tilt`)를 무작위로 흐트러뜨려 정갈한 격자로 보이지 않게 한다. 무작위 값은 용기마다 정한 씨앗과 칸 번호로 정해서, 낱개를 꺼내도 남은 것이 흔들리지 않는다.

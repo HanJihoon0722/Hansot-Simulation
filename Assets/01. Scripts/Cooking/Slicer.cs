@@ -22,7 +22,7 @@ namespace Dosirak.Cooking
             if (timer <= 0f) current.ChangeData(current.Data.SlicedResult);
         }
 
-        public bool CanReceive(Item item) => current == null && item.IsPiece && item.Data.SlicedResult != null;
+        public bool CanReceive(Item item) => current == null && item.IsPiece && !item.Frozen && item.Data.SlicedResult != null;
 
         public void Receive(Item item)
         {

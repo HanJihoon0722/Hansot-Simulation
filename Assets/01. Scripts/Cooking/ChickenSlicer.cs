@@ -99,7 +99,8 @@ namespace Dosirak.Cooking
         public bool CanReceive(Item item)
         {
             if (item.Data == panKind) return pan == null || (pan == item && item.transform.parent != panSocket);
-            return !running && loaded.Count < sliceSecondsByCount.Length && item.IsPiece
+            // 얼어붙은 치킨은 썰지 않는다.
+            return !running && loaded.Count < sliceSecondsByCount.Length && item.IsPiece && !item.Frozen
                 && item.Data.SlicedResult != null && PanFits(item.Data.SlicedResult, loaded.Count + 1);
         }
 
